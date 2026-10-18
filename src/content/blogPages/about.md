@@ -1,24 +1,22 @@
 ---
-title: '關於'
+title: '關於本站'
 slug: 'about'
-updatedDate: '2026-07-18 10:33:00'
+updatedDate: '2026-10-18 10:28:55'
 ---
 
-## 關於本站
-
-### 起源
+## 網站起源
 
 原本是因為巴哈姆特小屋的文章編輯器不好用，因此想要尋找其他發文平台當作備份站
 
 不過自從買了域名後就想要打造一個屬於自己的網站，於是這裡就誕生了
 
-### 內容
+## 網站內容
 
 這裡以各種開箱及心得文為主，偶爾還會有教學和其他類型的文章
 
 站內所有文章的內容皆是主觀感受，但我不希望這裡充滿負面情緒，因此在審稿的時候會修改部分用詞及表達方式，盡量讓文章讀起來不會像是在吐苦水
 
-### 使用技術
+## 使用技術
 
 框架：Astro
 
@@ -26,11 +24,11 @@ updatedDate: '2026-07-18 10:33:00'
 
 主題：以 [Saral Theme](https://github.com/yashjawale/saral-theme-astro) 為基礎進行修改
 
+部署：Cloudflare Pages
+
+圖床：Cloudflare R2
+
 分析：Umami Analytics
-
-部署：AWS Amplify
-
-圖床：AWS S3
 
 字體：Noto Sans TC、Inter 和 JetBrains Mono
 
