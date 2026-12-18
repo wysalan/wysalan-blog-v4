@@ -1,6 +1,7 @@
 ---
 import { getYoutubeEmbedUrl, getYoutubeThumbnail } from '@Utils/youtubeEmbed'
 import { Image } from 'astro:assets'
+import { Icon } from 'astro-icon/components'
 import PlayButton from '@/assets/PlayButton.svg'
 
 interface Props {
@@ -13,33 +14,34 @@ interface Props {
 
 const { src, title = 'YouTube 影片播放器', start, noCookie, className } = Astro.props
 
-const embedUrl = start ? `${getYoutubeEmbedUrl(src, noCookie)}&start=${start}` : getYoutubeEmbedUrl(src, noCookie)
+const embedUrl = getYoutubeEmbedUrl(src, noCookie, start)
 const thumbnail = await getYoutubeThumbnail(src)
-const isPlayable = Boolean(embedUrl)
-const ariaLabel = isPlayable ? '播放 YouTube 影片' : 'YouTube 影片（無法播放）'
 ---
 
-<youtube-player
-	class:list={['my-5 block', className]}
-	data-embed-url={isPlayable ? embedUrl : undefined}
-	data-video-title={title}
-	data-playable={isPlayable}
->
-	<div class="relative aspect-video h-full w-full overflow-hidden rounded-sm bg-black">
-		<button
-			type="button"
-			class="group absolute inset-0 h-full w-full cursor-pointer overflow-hidden"
-			data-youtube-trigger
-			aria-label={ariaLabel}
-			disabled={!isPlayable}
-		>
-			<Image layout="full-width" src={thumbnail} width={1280} height={720} class="m-0! h-full w-full object-cover" alt={title} />
-			<span class="pointer-events-none absolute inset-0 flex items-center justify-center">
-				<PlayButton class="text-white opacity-80 transition-all group-hover:text-red-600 group-hover:opacity-90" width={84} height={84} />
-			</span>
-		</button>
-	</div>
-</youtube-player>
+{
+	embedUrl && thumbnail ? (
+		<youtube-player class:list={['my-5 block', className]} data-embed-url={embedUrl} data-video-title={title}>
+			<div class="relative aspect-video h-full w-full overflow-hidden rounded-sm bg-black">
+				<button
+					type="button"
+					class="group absolute inset-0 h-full w-full cursor-pointer overflow-hidden"
+					data-youtube-trigger
+					aria-label="播放 YouTube 影片"
+				>
+					<Image layout="full-width" src={thumbnail} width={1280} height={720} class="m-0! h-full w-full object-cover" alt={title} />
+					<span class="pointer-events-none absolute inset-0 flex items-center justify-center">
+						<PlayButton class="text-white opacity-80 transition-all group-hover:text-red-600 group-hover:opacity-90" width={84} height={84} />
+					</span>
+				</button>
+			</div>
+		</youtube-player>
+	) : (
+		<div class:list={['my-5 flex aspect-video flex-col items-center justify-center gap-3 rounded-sm bg-zinc-900 text-white', className]}>
+			<Icon name="lucide:video-off" size={40} aria-hidden />
+			<span>這部影片無法播放</span>
+		</div>
+	)
+}
 
 <script>
 	class YouTubePlayer extends HTMLElement {
@@ -48,9 +50,8 @@ const ariaLabel = isPlayable ? '播放 YouTube 影片' : 'YouTube 影片（無�
 		connectedCallback() {
 			const embedUrl = this.dataset.embedUrl
 			const title = this.dataset.videoTitle
-			const isPlayable = this.dataset.playable === 'true'
 
-			if (!embedUrl || !isPlayable) {
+			if (!embedUrl) {
 				return
 			}
 

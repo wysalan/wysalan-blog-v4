@@ -1,4 +1,3 @@
-const PLACEHOLDER_THUMBNAIL = '/assets/ytVideoPlaceholder.png'
 const YOUTUBE_EMBED_BASE = 'https://www.youtube.com/embed/'
 const YOUTUBE_NOCOOKIE_EMBED_BASE = 'https://www.youtube-nocookie.com/embed/'
 const VALID_ID_PATTERN = /^[\w-]{11}$/
@@ -49,6 +48,7 @@ export function extractYoutubeVideoId(rawUrl: string): string | null {
 			return rawUrl
 		} else {
 			const url = new URL(rawUrl)
+			if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
 			const host = normalizeHost(url.hostname)
 
 			if (host === 'youtu.be') {
@@ -56,22 +56,16 @@ export function extractYoutubeVideoId(rawUrl: string): string | null {
 				return sanitizeVideoId(id)
 			}
 
-			if (host.endsWith('youtube.com')) {
+			if (host === 'youtube.com') {
 				const paramsId = sanitizeVideoId(url.searchParams.get('v'))
-				if (paramsId) {
+				if (paramsId && (url.pathname === '/watch' || url.pathname === '/watch/' || url.pathname === '/')) {
 					return paramsId
 				}
 
 				const segments = url.pathname.split('/').filter(Boolean)
-				if (!segments.length) {
-					return null
-				}
-
-				if (segments[0] === 'embed' || segments[0] === 'shorts' || segments[0] === 'live') {
+				if (['embed', 'shorts', 'live', 'v'].includes(segments[0])) {
 					return sanitizeVideoId(segments[1] ?? null)
 				}
-
-				return sanitizeVideoId(segments[segments.length - 1] ?? null)
 			}
 		}
 	} catch {
@@ -114,12 +108,12 @@ async function isThumbnailAvailable(url: string): Promise<boolean> {
 /**
  * 取得 YouTube 影片縮圖
  * @param rawUrl 完整 YouTube 影片網址
- * @returns 影片縮圖網址
+ * @returns 影片縮圖網址，若無法取得影片 ID 則回傳 null
  */
-export async function getYoutubeThumbnail(rawUrl: string): Promise<string> {
+export async function getYoutubeThumbnail(rawUrl: string): Promise<string | null> {
 	const id = extractYoutubeVideoId(rawUrl)
 	if (!id) {
-		return PLACEHOLDER_THUMBNAIL
+		return null
 	}
 
 	const baseUrl = `${YOUTUBE_THUMB_BASE}${id}`
@@ -135,10 +129,18 @@ export async function getYoutubeThumbnail(rawUrl: string): Promise<string> {
 /**
  * 取得 YouTube 嵌入式影片網址
  * @param rawUrl 完整 YouTube 影片網址
- * @param nocookie 是否啟用 Cookie
+ * @param noCookie 是否使用隱私權加強模式
+ * @param start 影片開始播放的秒數
  * @returns YouTube 嵌入式影片網址
  */
-export function getYoutubeEmbedUrl(rawUrl: string, nocookie?: boolean): string | null {
+export function getYoutubeEmbedUrl(rawUrl: string, noCookie?: boolean, start?: number): string | null {
 	const id = extractYoutubeVideoId(rawUrl)
-	return id ? `${nocookie ? YOUTUBE_NOCOOKIE_EMBED_BASE : YOUTUBE_EMBED_BASE}${id}?autoplay=1` : null
+	if (!id) return null
+
+	const url = new URL(id, noCookie ? YOUTUBE_NOCOOKIE_EMBED_BASE : YOUTUBE_EMBED_BASE)
+	url.searchParams.set('autoplay', '1')
+	if (start !== undefined && Number.isSafeInteger(start) && start > 0) {
+		url.searchParams.set('start', String(start))
+	}
+	return url.href
 }
