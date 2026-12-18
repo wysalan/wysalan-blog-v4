@@ -26,12 +26,8 @@ const { title, description, image, type, pubDate, updatedDate } = Astro.props
 		<LoadingIndicator color="#1369a2" height="3px" />
 		<script is:inline>
 			const storedTheme = localStorage.getItem('theme')
-			const userPreferredTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-			if (storedTheme === 'dark' || userPreferredTheme) {
-				document.documentElement.classList.add('dark')
-			} else {
-				document.documentElement.classList.remove('dark')
-			}
+			const isDark = storedTheme === 'dark' || (storedTheme === null && window.matchMedia('(prefers-color-scheme: dark)').matches)
+			document.documentElement.classList.toggle('dark', isDark)
 		</script>
 	</head>
 	<body class="text-foreground bg-background dark:text-foreground-dark dark:bg-background-dark font-normal transition-colors">
