@@ -5,6 +5,7 @@ interface siteConfig {
 	description: string
 	author: string
 	language: string
+	timezone: string
 	pageSize: number
 }
 
@@ -22,6 +23,7 @@ export const siteConfig: siteConfig = {
 	description: '沙連的個人網站，任何想分享和記錄的內容都在這裡',
 	author: 'Tom Liu',
 	language: 'zh-TW',
+	timezone: 'Asia/Taipei',
 	pageSize: 10,
 }
 

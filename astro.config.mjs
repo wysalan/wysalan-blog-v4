@@ -10,6 +10,9 @@ import yeskunallumami from '@yeskunall/astro-umami'
 import icon from 'astro-icon'
 import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis'
 
+// 文章日期未標示時區，統一以網站設定的時區解析與顯示
+process.env.TZ = siteConfig.timezone
+
 // https://astro.build/config
 export default defineConfig({
 	site: siteConfig.url,
