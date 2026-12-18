@@ -26,7 +26,7 @@ const posts = await getAllPosts(4)
 				</a>
 			</div>
 			<div class="mt-6 mb-12 grid items-stretch gap-8 md:grid-cols-2 xl:grid-cols-4">
-				{posts.map((post) => <PostCard post={post} />)}
+				{posts.map((post, index) => <PostCard post={post} priority={index === 0} />)}
 			</div>
 		</section>
 	</main>
