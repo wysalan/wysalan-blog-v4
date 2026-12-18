@@ -22,31 +22,66 @@ import ThemeSelector from './ThemeSelector.astro'
 				}
 				<ThemeSelector />
 			</div>
-			<button class="cursor-pointer md:hidden" id="nav-open-btn" aria-label="開啟導覽選單" title="開啟導覽選單">
+			<button
+				type="button"
+				class="cursor-pointer md:hidden"
+				id="nav-open-btn"
+				aria-controls="mobile-menu"
+				aria-expanded="false"
+				aria-label="開啟導覽選單"
+				title="開啟導覽選單"
+			>
 				<Icon aria-hidden name="mdi:menu" size={32} />
 			</button>
 		</div>
 	</nav>
 	<script>
-		function toggleNav() {
-			document.querySelector('#mobile-menu')?.classList.toggle('mobile-nav-open')
-		}
+		document.addEventListener('astro:page-load', () => {
+			const menu = document.getElementById('mobile-menu')
+			const openButton = document.getElementById('nav-open-btn')
+			const closeButton = document.getElementById('nav-close-btn')
+			if (!menu || !openButton || !closeButton) return
 
-		document.querySelector('#nav-open-btn')?.addEventListener('click', toggleNav)
-		document.querySelector('#nav-close-btn')?.addEventListener('click', toggleNav)
+			const setMenuOpen = (open: boolean) => {
+				menu.inert = !open
+				menu.classList.toggle('mobile-nav-open', open)
+				openButton.setAttribute('aria-expanded', String(open))
+			}
 
-		document.addEventListener('astro:after-swap', () => {
-			document.querySelector('#nav-open-btn')?.addEventListener('click', toggleNav)
-			document.querySelector('#nav-close-btn')?.addEventListener('click', toggleNav)
+			const closeMenu = () => {
+				setMenuOpen(false)
+				openButton.focus()
+			}
+
+			openButton.addEventListener('click', () => {
+				setMenuOpen(true)
+				closeButton.focus({ preventScroll: true })
+			})
+			closeButton.addEventListener('click', closeMenu)
+			menu.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape') closeMenu()
+			})
+			menu.addEventListener('focusout', (event) => {
+				if (event.relatedTarget instanceof Node && !menu.contains(event.relatedTarget)) {
+					setMenuOpen(false)
+				}
+			})
+
+			const desktop = window.matchMedia('(min-width: 768px)')
+			const resetMenu = () => setMenuOpen(false)
+			desktop.addEventListener('change', resetMenu)
+			document.addEventListener('astro:before-swap', () => desktop.removeEventListener('change', resetMenu), { once: true })
 		})
 	</script>
 </header>
 
-<div
+<nav
+	aria-label="行動版導覽選單"
+	inert
 	class="bg-background/95 dark:bg-background-dark/95 fixed top-0 right-0 z-40 h-screen w-[65%] translate-x-full px-8 py-6 backdrop-blur-sm transition-transform md:hidden"
 	id="mobile-menu"
 >
-	<button id="nav-close-btn" class="ml-auto block cursor-pointer" aria-label="關閉導覽選單" title="關閉導覽選單">
+	<button type="button" id="nav-close-btn" class="ml-auto block cursor-pointer" aria-label="關閉導覽選單" title="關閉導覽選單">
 		<Icon aria-hidden name="mdi:close" size={32} />
 	</button>
 	<div class="flex h-full flex-col items-start gap-6 overflow-y-auto pt-5 pb-10">
@@ -59,13 +94,13 @@ import ThemeSelector from './ThemeSelector.astro'
 		}
 		<ThemeSelector class:list="mt-5" />
 	</div>
-</div>
+</nav>
 
 <script is:inline>
 	function moveThumbs(animate = true) {
 		document.querySelectorAll('.theme-selector').forEach((selector) => {
 			const thumb = selector.querySelector('.theme-thumb')
-			const active = selector.querySelector('.theme-button.active')
+			const active = selector.querySelector('.theme-button[aria-pressed="true"]')
 			if (!thumb || !active) return
 			if (!animate) thumb.style.transition = 'none'
 			thumb.style.width = `${active.offsetWidth}px`
@@ -77,58 +112,31 @@ import ThemeSelector from './ThemeSelector.astro'
 		})
 	}
 
-	function reComputeTheme(animate = false) {
-		if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-			document.documentElement.classList.add('dark')
-		} else {
-			document.documentElement.classList.remove('dark')
-		}
-
-		const theme = localStorage.theme || 'auto'
-		document.querySelectorAll(`[data-theme="theme-${theme}"]`).forEach((el) => el.classList.add('active'))
+	function syncTheme(animate = false) {
+		const theme = localStorage.getItem('theme') || 'auto'
+		const isDark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+		document.documentElement.classList.toggle('dark', isDark)
+		document.querySelectorAll('.theme-button').forEach((button) => {
+			button.setAttribute('aria-pressed', String(button.dataset.theme === theme))
+		})
 		moveThumbs(animate)
 	}
 
-	function addThemeEventListeners() {
-		themeButtons = document.querySelectorAll('.theme-button')
-		themeButtons.forEach((button) => {
-			button.addEventListener('click', () => {
-				themeButtons.forEach((btn) => btn.classList.remove('active'))
-				button.classList.add('active')
-				if (button.dataset.theme === 'theme-auto') {
-					localStorage.removeItem('theme')
-					reComputeTheme(true)
-				} else {
-					localStorage.theme = button.dataset.theme.replace('theme-', '')
-					document.documentElement.classList.toggle('dark', button.dataset.theme === 'theme-dark')
-					moveThumbs(true)
-				}
-			})
-		})
-	}
+	document.addEventListener('click', (event) => {
+		const button = event.target.closest('.theme-button')
+		if (!button) return
 
-	// Set active class on OS theme change
-	window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (_e) => {
-		reComputeTheme()
+		const theme = button.dataset.theme
+		if (theme === 'auto') {
+			localStorage.removeItem('theme')
+		} else {
+			localStorage.setItem('theme', theme)
+		}
+		syncTheme(true)
 	})
 
-	// run recomputeTheme when screen crosses 768px
-	window.matchMedia('(min-width: 768px)').addEventListener('change', (_e) => {
-		addThemeEventListeners()
-		reComputeTheme()
-	})
-
-	reComputeTheme()
-
-	// Run on page load
-	window.addEventListener('DOMContentLoaded', () => {
-		addThemeEventListeners()
-		reComputeTheme()
-	})
-
-	// Run on page swapped
-	document.addEventListener('astro:after-swap', () => {
-		addThemeEventListeners()
-		reComputeTheme()
-	})
+	window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => syncTheme())
+	window.matchMedia('(min-width: 768px)').addEventListener('change', () => moveThumbs(false))
+	document.addEventListener('astro:after-swap', () => syncTheme())
+	syncTheme()
 </script>

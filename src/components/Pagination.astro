@@ -50,18 +50,18 @@ const showFirstPage = pageNumbers[0] !== 1
 const showLastPage = lastPageNumber !== page.lastPage
 ---
 
-<nav role="navigation" aria-label="Pagination">
+<nav aria-label="分頁">
 	<ul class="flex flex-wrap justify-center items-center select-none">
 		<li>
 			{
-				(
-					<a
-						href={prevUrl ? prevUrl : ''}
-						class:list={['btn-pagination-arrow', { 'pointer-events-none opacity-40': !prevUrl }]}
-						aria-label="返回上一頁"
-					>
-						<Icon size={24} name="mdi:chevron-left" />
+				prevUrl ? (
+					<a href={prevUrl} class="btn-pagination-arrow" aria-label="返回上一頁">
+						<Icon size={24} name="mdi:chevron-left" aria-hidden />
 					</a>
+				) : (
+					<span class="btn-pagination-arrow pointer-events-none opacity-40" aria-hidden="true">
+						<Icon size={24} name="mdi:chevron-left" />
+					</span>
 				)
 			}
 		</li>
@@ -85,7 +85,7 @@ const showLastPage = lastPageNumber !== page.lastPage
 			pageNumbers.map((pageNumber) => (
 				<li>
 					{pageNumber === page.currentPage ? (
-						<span class="btn-pagination-active" aria-label={`目前頁面為第 ${pageNumber} 頁`}>
+						<span class="btn-pagination-active" aria-current="page">
 							{pageNumber}
 						</span>
 					) : (
@@ -114,14 +114,14 @@ const showLastPage = lastPageNumber !== page.lastPage
 		}
 		<li>
 			{
-				(
-					<a
-						href={nextUrl ? nextUrl : ''}
-						class:list={['btn-pagination-arrow', { 'pointer-events-none opacity-40': !nextUrl }]}
-						aria-label="前往下一頁"
-					>
-						<Icon size={24} name="mdi:chevron-right" />
+				nextUrl ? (
+					<a href={nextUrl} class="btn-pagination-arrow" aria-label="前往下一頁">
+						<Icon size={24} name="mdi:chevron-right" aria-hidden />
 					</a>
+				) : (
+					<span class="btn-pagination-arrow pointer-events-none opacity-40" aria-hidden="true">
+						<Icon size={24} name="mdi:chevron-right" />
+					</span>
 				)
 			}
 		</li>

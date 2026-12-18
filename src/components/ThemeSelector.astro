@@ -5,14 +5,18 @@ const { class: className } = Astro.props
 ---
 
 <div
+	role="group"
+	aria-label="主題設定"
 	class:list={[
 		className,
 		'theme-selector relative flex justify-center items-center border border-foreground dark:border-foreground-dark text-foreground dark:text-foreground-dark rounded-full md:opacity-80 *:cursor-pointer',
 	]}
 >
-	<span class="theme-thumb aria-hidden"></span>
+	<span class="theme-thumb" aria-hidden="true"></span>
 	<button
-		data-theme="theme-auto"
+		type="button"
+		data-theme="auto"
+		aria-pressed="true"
 		aria-label="跟隨系統設定"
 		title="跟隨系統設定"
 		class="theme-button"
@@ -20,7 +24,9 @@ const { class: className } = Astro.props
 		<Icon name="lucide:monitor" class:list="p-px text-2xl md:text-xl" aria-hidden />
 	</button>
 	<button
-		data-theme="theme-light"
+		type="button"
+		data-theme="light"
+		aria-pressed="false"
 		aria-label="淺色主題"
 		title="淺色"
 		class="theme-button"
@@ -28,7 +34,9 @@ const { class: className } = Astro.props
 		<Icon name="lucide:sun" class:list="p-px text-2xl md:text-xl" aria-hidden />
 	</button>
 	<button
-		data-theme="theme-dark"
+		type="button"
+		data-theme="dark"
+		aria-pressed="false"
 		aria-label="深色主題"
 		title="深色"
 		class="theme-button"
@@ -51,7 +59,7 @@ const { class: className } = Astro.props
 		transition: transform 0.25s ease;
 	}
 
-	:global(button.active) {
+	button[aria-pressed="true"] {
 		@apply text-background dark:text-background-dark;
 	}
 </style>
