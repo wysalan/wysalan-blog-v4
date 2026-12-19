@@ -2,12 +2,11 @@
 import { getChiCategoryName } from '@Utils/categoryUtils'
 import { tagNameSlugify } from '@Utils/tagUtils'
 import { getPagePath } from '@Utils/urlUtils'
-import { Image } from 'astro:assets'
 import { Icon } from 'astro-icon/components'
 import dayjs from 'dayjs'
 import type { BlogPost } from '@/types'
-import defaultPostImage from '../../../public/defaultOgImage.jpg'
 import FormattedDate from './FormattedDate.astro'
+import PostCover from './PostCover.astro'
 
 interface Props {
 	post: BlogPost
@@ -21,13 +20,7 @@ const { title, description, pubDate, updatedDate, categories, tags, coverImage }
 <div class="post-block group">
 	{/* Cover Image */}
 	<a href={getPagePath(`posts/${post.id}`)} class="inline-flex w-full shrink-0">
-		{
-			coverImage && coverImage !== '' ? (
-				<Image src={coverImage} alt={title} class="inline-block aspect-video rounded-lg object-cover" layout="constrained" inferSize />
-			) : (
-				<Image src={defaultPostImage} alt={title} class="inline-block aspect-video rounded-lg object-cover" layout="constrained" inferSize />
-			)
-		}
+		<PostCover src={coverImage} alt={title} variant="block" />
 	</a>
 
 	{/* Post Content */}

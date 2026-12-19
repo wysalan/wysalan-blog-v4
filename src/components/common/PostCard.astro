@@ -1,10 +1,10 @@
 ---
 import { getChiCategoryName } from '@Utils/categoryUtils'
 import { getPagePath } from '@Utils/urlUtils'
-import { Image } from 'astro:assets'
 import { Icon } from 'astro-icon/components'
 import type { BlogPost } from '@/types'
 import FormattedDate from './FormattedDate.astro'
+import PostCover from './PostCover.astro'
 
 interface Props {
 	post: BlogPost
@@ -16,19 +16,7 @@ const { post, priority = false } = Astro.props
 
 <a href={getPagePath(`posts/${post.id}`)} class="post-card group transition-colors">
 	<div class="w-full overflow-hidden rounded-xl group-hover:shadow-md transition">
-		{
-			post.data.coverImage && (
-				<Image
-					src={post.data.coverImage}
-					alt={post.data.title}
-					class="aspect-video object-cover"
-					fetchpriority={priority ? 'high' : 'auto'}
-					loading={priority ? 'eager' : 'lazy'}
-					layout="constrained"
-					inferSize
-				/>
-			)
-		}
+		<PostCover src={post.data.coverImage} alt={post.data.title} variant="card" priority={priority} />
 	</div>
 	<h2 class="group-hover:text-primary dark:group-hover:text-primary-dark text-lg lg:text-xl font-semibold transition-colors">{post.data.title}</h2>
 	<div class="mt-auto flex flex-wrap items-center">

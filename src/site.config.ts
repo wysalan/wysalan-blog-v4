@@ -34,6 +34,13 @@ export const siteSetting: siteSetting = {
 	footerDescription: '不只是分享，也是為了記錄',
 }
 
+/** 首頁、文章列表與社群預覽共用的預設封面 */
+export const defaultCoverImage = {
+	path: 'defaultOgImage.jpg',
+	width: 1800,
+	height: 600,
+}
+
 /** 分類資料設定 */
 export const categoryDetails: Record<string, { slug: string; description?: string }> = {
 	使用心得: { slug: 'review' },

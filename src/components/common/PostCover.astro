@@ -1,0 +1,66 @@
+---
+import { getSitePath } from '@Utils/urlUtils'
+import { Image } from 'astro:assets'
+import { defaultCoverImage } from '@/site.config'
+
+interface Props {
+	src: string
+	alt: string
+	variant: 'card' | 'block'
+	priority?: boolean
+}
+
+const { src, alt, variant, priority = false } = Astro.props
+
+// 1800 × 600 的封面裁切為 16:9 時，高度取不超過 600 的最大 9 的倍數，避免放大原圖
+const maxCoverWidth = Math.floor(600 / 9) * 16
+
+const layouts = {
+	card: {
+		widths: [304, 352, 464, 592, 704, 912, maxCoverWidth],
+		// 首頁第一篇文章的封面圖（loading="eager"）與其他封面的備援尺寸
+		fallbackSizes: [
+			'(min-width: 96rem) 18.5rem',
+			'(min-width: 80rem) 17rem',
+			'(min-width: 64rem) 28.5rem',
+			'(min-width: 48rem) 21rem',
+			'(min-width: 40rem) 37rem',
+			'calc(100vw - 3rem)',
+		].join(', '),
+	},
+	block: {
+		widths: [256, 352, 448, 512, 704, maxCoverWidth],
+		// 不支援自動尺寸（例如：loading="eager"）時，從 sm 斷點開始的最大寬度估算
+		fallbackSizes: '(min-width: 40rem) 256px, calc(100vw - 3rem)',
+	},
+}
+
+const { widths, fallbackSizes } = layouts[variant]
+const sizes = priority ? fallbackSizes : `auto, ${fallbackSizes}`
+
+const attributes = {
+	alt,
+	class: variant === 'card' ? 'w-full aspect-video object-cover' : 'w-full aspect-video rounded-lg object-cover',
+	loading: priority ? 'eager' : 'lazy',
+	fetchpriority: priority ? 'high' : 'auto',
+	decoding: 'async',
+} as const
+---
+
+{
+	src ? (
+		<Image
+			{...attributes}
+			src={src}
+			width={704}
+			height={396}
+			widths={widths}
+			sizes={sizes}
+			layout="constrained"
+			fit="cover"
+			quality={70}
+		/>
+	) : (
+		<img {...attributes} src={getSitePath(defaultCoverImage.path)} width={defaultCoverImage.width} height={defaultCoverImage.height} />
+	)
+}
