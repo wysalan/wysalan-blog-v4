@@ -1,6 +1,11 @@
 ---
 import { tagNameSlugify } from '@Utils/tagUtils'
 import { Icon } from 'astro-icon/components'
+import type { Tag } from '@/types'
+
+interface Props {
+	tag: Tag
+}
 
 const { tag } = Astro.props
 ---

@@ -2,7 +2,8 @@
 import PhotoSwipe from '@Components/libs/PhotoSwipe.astro'
 import BlogPostLayout from '@Layouts/BlogPostLayout.astro'
 import { getAllPosts } from '@Utils/postUtils'
-import { type CollectionEntry, render } from 'astro:content'
+import { render } from 'astro:content'
+import type { BlogPost } from '@/types'
 
 export async function getStaticPaths() {
 	const posts = await getAllPosts()
@@ -13,7 +14,7 @@ export async function getStaticPaths() {
 }
 
 type Props = {
-	post: CollectionEntry<'blogPosts'>
+	post: BlogPost
 }
 
 const { post } = Astro.props

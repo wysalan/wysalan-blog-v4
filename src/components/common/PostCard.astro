@@ -1,13 +1,13 @@
 ---
 import { getChiCategoryName } from '@Utils/categoryUtils'
 import { Image } from 'astro:assets'
-import type { CollectionEntry } from 'astro:content'
 import { Icon } from 'astro-icon/components'
 import { siteConfig } from '@/site.config'
+import type { BlogPost } from '@/types'
 import FormattedDate from './FormattedDate.astro'
 
 interface Props {
-	post: CollectionEntry<'blogPosts'>
+	post: BlogPost
 	priority?: boolean
 }
 

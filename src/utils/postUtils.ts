@@ -1,4 +1,5 @@
-import { type CollectionEntry, getCollection } from 'astro:content'
+import { getCollection } from 'astro:content'
+import type { BlogPost } from '@/types'
 import { categoryMap } from './categoryUtils'
 
 /**
@@ -6,7 +7,7 @@ import { categoryMap } from './categoryUtils'
  * @param limit 限制取得的文章（可選，留空將擷取所有文章）
  * @returns 文章陣列 (Promise)
  */
-export async function getAllPosts(limit?: number): Promise<CollectionEntry<'blogPosts'>[]> {
+export async function getAllPosts(limit?: number): Promise<BlogPost[]> {
 	const allPosts = (await getCollection('blogPosts'))
 		.map((post) => ({
 			...post,
@@ -26,7 +27,7 @@ export async function getAllPosts(limit?: number): Promise<CollectionEntry<'blog
  * @param limit 限制取得的文章數量（可選，留空將擷取所有文章）
  * @returns 篩選後的文章陣列 (Promise)
  */
-export async function getPostsByCategory(categoryName: string, limit: number = 0): Promise<CollectionEntry<'blogPosts'>[]> {
+export async function getPostsByCategory(categoryName: string, limit: number = 0): Promise<BlogPost[]> {
 	const allPosts = (await getCollection('blogPosts'))
 		.map((post) => ({
 			...post,

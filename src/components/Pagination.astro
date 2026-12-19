@@ -1,6 +1,11 @@
 ---
-import { type Page } from 'astro'
+import type { Page } from 'astro'
 import { Icon } from 'astro-icon/components'
+
+interface Props {
+	page: Page<unknown>
+	baseUrl: string
+}
 
 const { page, baseUrl } = Astro.props
 
@@ -9,7 +14,7 @@ const { page, baseUrl } = Astro.props
  * @param page 分頁物件
  * @param pageItemSize 欲顯示的頁碼數量 (預設為 3)
  */
-export function getPageNumbers(page: Page, pageItemSize: number = 3) {
+export function getPageNumbers(page: Page<unknown>, pageItemSize: number = 3) {
 	let first = 1
 	let last = page.lastPage
 	const halfPageItemSize = Math.floor(pageItemSize / 2)

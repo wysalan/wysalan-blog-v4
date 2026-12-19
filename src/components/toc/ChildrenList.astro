@@ -1,16 +1,22 @@
 ---
+import type { HeadingItem } from '@/types'
+
+interface Props {
+	headings: HeadingItem[]
+}
+
 const { headings } = Astro.props
 ---
 
 {
 	(
 		<ul class="mt-1 ml-2 space-y-1 pl-2">
-			{headings.map((children: typeof headings) => (
+			{headings.map((heading) => (
 				<li>
-					<a class="toc-item" href={`#${children.slug}`}>
-						{children.text}
+					<a class="toc-item" href={`#${heading.slug}`}>
+						{heading.text}
 					</a>
-					{children.children.length > 0 && <Astro.self headings={children.children} />}
+					{heading.children.length > 0 && <Astro.self headings={heading.children} />}
 				</li>
 			))}
 		</ul>

@@ -5,10 +5,15 @@ import { Image } from 'astro:assets'
 import { Icon } from 'astro-icon/components'
 import dayjs from 'dayjs'
 import { siteConfig } from '@/site.config'
+import type { BlogPost } from '@/types'
 import defaultPostImage from '../../../public/defaultOgImage.jpg'
 import FormattedDate from './FormattedDate.astro'
 
-const { post, showCategory = true } = Astro.props
+interface Props {
+	post: BlogPost
+}
+
+const { post } = Astro.props
 
 const { title, description, pubDate, updatedDate, categories, tags, coverImage } = post.data
 ---
@@ -48,16 +53,12 @@ const { title, description, pubDate, updatedDate, categories, tags, coverImage }
 					</span>
 				)
 			}
-			{
-				showCategory && (
-					<span class="flex">
-						<a href={`${siteConfig.base}/categories/${categories}/`} class="text-md flex items-center">
-							<Icon name="lucide:folder-open" class="mr-1" size={20} />
-							<span>{getChiCategoryName(categories)}</span>
-						</a>
-					</span>
-				)
-			}
+			<span class="flex">
+				<a href={`${siteConfig.base}/categories/${categories}/`} class="text-md flex items-center">
+					<Icon name="lucide:folder-open" class="mr-1" size={20} />
+					<span>{getChiCategoryName(categories)}</span>
+				</a>
+			</span>
 		</div>
 		<h2
 			class="group-hover:text-primary dark:group-hover:text-primary-dark line-clamp-1 overflow-x-auto text-lg font-semibold tracking-normal transition-colors lg:text-xl"
@@ -68,7 +69,7 @@ const { title, description, pubDate, updatedDate, categories, tags, coverImage }
 		<div class="group flex items-center gap-2 overflow-auto">
 			{
 				tags.flat()[0] !== '' &&
-					tags.flat().map((tag: string) => (
+					tags.flat().map((tag) => (
 						<a
 							href={`${siteConfig.base}/tags/${tagNameSlugify(tag)}`}
 							class="inline-flex min-w-fit items-center justify-center rounded-lg bg-zinc-200/50 px-2 py-1 text-sm transition-all hover:bg-zinc-300/80 md:group-hover:shadow dark:bg-zinc-600/80 dark:hover:bg-zinc-500"

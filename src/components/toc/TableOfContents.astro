@@ -1,14 +1,11 @@
 ---
 import type { MarkdownHeading } from 'astro'
 import { Icon } from 'astro-icon/components'
+import type { HeadingItem } from '@/types'
 import ChildrenList from './ChildrenList.astro'
 
 interface Props {
 	headings: MarkdownHeading[]
-}
-
-interface HeadingItem extends MarkdownHeading {
-	children: MarkdownHeading[]
 }
 
 const { headings } = Astro.props
@@ -18,8 +15,8 @@ const { headings } = Astro.props
  * @param headings 文章目錄
  */
 function generateNestedHeading(headings: MarkdownHeading[]) {
-	const root = []
-	const stack = []
+	const root: HeadingItem[] = []
+	const stack: HeadingItem[] = []
 	for (const heading of headings) {
 		const item: HeadingItem = { ...heading, children: [] }
 		if (stack.length === 0) {

@@ -3,7 +3,12 @@ import { siteConfig } from '@SiteConfig'
 import { getChiCategoryName } from '@Utils/categoryUtils'
 import { getPostsByCategory } from '@Utils/postUtils'
 import dayjs from 'dayjs'
+import type { Category } from '@/types'
 import FormattedDate from './FormattedDate.astro'
+
+interface Props {
+	category: Category
+}
 
 const { category } = Astro.props
 

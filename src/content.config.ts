@@ -12,10 +12,7 @@ const blogPosts = defineCollection({
 		description: z.string(),
 		pubDate: z.coerce.date(),
 		updatedDate: z.coerce.date().optional(),
-		categories: z
-			.string()
-			.transform((val) => val ?? '未分類')
-			.default('未分類'),
+		categories: z.string().default('未分類'),
 		tags: z.array(z.string()),
 		coverImage: z.string(),
 		coverImageCredit: z.string().optional(),

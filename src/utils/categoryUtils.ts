@@ -1,5 +1,5 @@
-import type { CollectionEntry } from 'astro:content'
 import { categoryDetails } from '@/site.config'
+import type { BlogPost, Category } from '@/types'
 
 /** 中英文分類名稱對應表 */
 export const categoryMap = Object.fromEntries(Object.entries(categoryDetails).map(([chiName, { slug }]) => [chiName, slug]))
@@ -36,10 +36,10 @@ export function getChiCategoryName(convertedName: string): string {
 /**
  * 找出所有分類及其包含的文章數量，並進行排序處理
  * @param allPosts 所有文章
- * @param sortBy 排序方式（可選，填入 postCount 將按照「分類內文章數量」排序，留空則按照「分類名稱」排序）
+ * @param sortBy 傳入 postCount 時依文章篇數由多到少排序，傳入 name 或省略時依分類名稱排序
  * @returns 含有分類名稱及文章數量的陣列 (Promise)
  */
-export async function getAllCategories(allPosts: CollectionEntry<'blogPosts'>[], sortBy?: string) {
+export async function getAllCategories(allPosts: BlogPost[], sortBy?: 'postCount' | 'name'): Promise<Category[]> {
 	const allCategories = [...new Set(allPosts.flatMap((post) => post.data.categories))]
 	const result = allCategories.map((category) => ({
 		name: category,
