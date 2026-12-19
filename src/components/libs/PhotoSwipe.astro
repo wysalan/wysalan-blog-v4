@@ -1,5 +1,5 @@
 ---
-import { inferRemoteSize } from 'astro:assets'
+import { Image, inferRemoteSize } from 'astro:assets'
 
 interface Props {
 	src: string
@@ -8,8 +8,23 @@ interface Props {
 
 const { src, alt } = Astro.props
 const { width, height } = await inferRemoteSize(src)
+
+// 預覽圖保留原圖比例，最大寬度限制在 1600px，避免放大小圖
+const previewWidth = Math.min(width, 1600)
+const previewHeight = Math.round((height * previewWidth) / width)
+const widths = [480, 800, 1080].filter((size) => size < previewWidth)
+widths.push(previewWidth)
 ---
 
 <a href={src} data-pswp-width={width} data-pswp-height={height} class="pswp-container cursor-zoom-in">
-	<img src={src} alt={alt} width={width} height={height} loading="lazy" />
+	<Image
+		src={src}
+		alt={alt}
+		width={previewWidth}
+		height={previewHeight}
+		widths={widths}
+		sizes="auto, (min-width: 64rem) 960px, 100vw"
+		fit="fill"
+		loading="lazy"
+	/>
 </a>

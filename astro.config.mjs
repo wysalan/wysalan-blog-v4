@@ -1,6 +1,7 @@
-import { unified } from '@astrojs/markdown-remark'
+import { satteri } from '@astrojs/markdown-satteri'
 import { defineConfig } from 'astro/config'
-import rehypeTableWrapper from './src/plugins/rehypeTableWrapper.ts'
+import satteriImageGallery from './src/plugins/satteriImageGallery.ts'
+import satteriTableWrapper from './src/plugins/satteriTableWrapper.ts'
 import { siteConfig } from './src/site.config.ts'
 import 'dotenv/config'
 import mdx from '@astrojs/mdx'
@@ -8,7 +9,6 @@ import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import yeskunallumami from '@yeskunall/astro-umami'
 import icon from 'astro-icon'
-import { rehypeAccessibleEmojis } from 'rehype-accessible-emojis'
 
 // 文章日期未標示時區，統一以網站設定的時區解析與顯示
 process.env.TZ = siteConfig.timezone
@@ -23,8 +23,8 @@ export default defineConfig({
 		plugins: [tailwindcss()],
 	},
 	markdown: {
-		processor: unified({
-			rehypePlugins: [rehypeAccessibleEmojis, rehypeTableWrapper],
+		processor: satteri({
+			hastPlugins: [satteriTableWrapper, satteriImageGallery],
 		}),
 		shikiConfig: {
 			themes: {
