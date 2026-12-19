@@ -73,12 +73,19 @@ export const SocialLinks = [
 	},
 	{
 		name: 'RSS Feed',
-		url: `${siteConfig.base}/rss.xml`,
+		url: 'rss.xml',
 		icon: 'material-symbols:rss-feed-rounded',
 	},
 ]
 
-export const WebsiteLinks = [
+export interface WebsiteLink {
+	name: string
+	url: string
+	/** 外部網站預設另開分頁，可針對個別連結調整。 */
+	newTab?: boolean
+}
+
+export const WebsiteLinks: WebsiteLink[] = [
 	{
 		name: '首頁',
 		url: '',

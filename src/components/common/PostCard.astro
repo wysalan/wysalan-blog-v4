@@ -1,8 +1,8 @@
 ---
 import { getChiCategoryName } from '@Utils/categoryUtils'
+import { getPagePath } from '@Utils/urlUtils'
 import { Image } from 'astro:assets'
 import { Icon } from 'astro-icon/components'
-import { siteConfig } from '@/site.config'
 import type { BlogPost } from '@/types'
 import FormattedDate from './FormattedDate.astro'
 
@@ -14,7 +14,7 @@ interface Props {
 const { post, priority = false } = Astro.props
 ---
 
-<a href={`${siteConfig.base}/posts/${post.id}/`} class="post-card group transition-colors">
+<a href={getPagePath(`posts/${post.id}`)} class="post-card group transition-colors">
 	<div class="w-full overflow-hidden rounded-xl group-hover:shadow-md transition">
 		{
 			post.data.coverImage && (

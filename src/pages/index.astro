@@ -2,6 +2,7 @@
 import PostCard from '@Components/common/PostCard.astro'
 import BaseLayout from '@Layouts/BaseLayout.astro'
 import { getAllPosts } from '@Utils/postUtils'
+import { getPagePath } from '@Utils/urlUtils'
 import { Icon } from 'astro-icon/components'
 import { siteConfig, siteSetting } from '@/site.config'
 
@@ -20,7 +21,7 @@ const posts = await getAllPosts(4)
 		<section class="mt-5 mb-15 md:mb-25">
 			<div class="flex items-center justify-between py-3">
 				<h2 class="section-title">最新文章</h2>
-				<a class="btn-secondary" href=`${siteConfig.base}/posts`>
+				<a class="btn-secondary" href={getPagePath('posts')}>
 					<span>更多</span>
 					<Icon size={20} name="lucide:arrow-right" />
 				</a>

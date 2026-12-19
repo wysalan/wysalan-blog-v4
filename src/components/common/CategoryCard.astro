@@ -1,6 +1,6 @@
 ---
-import { siteConfig } from '@SiteConfig'
 import { getChiCategoryName } from '@Utils/categoryUtils'
+import { getPagePath } from '@Utils/urlUtils'
 import type { Category } from '@/types'
 import FormattedDate from './FormattedDate.astro'
 
@@ -13,7 +13,7 @@ const { category } = Astro.props
 
 <div class="category-card group">
 	<div class="text-center">
-		<a href=`/categories/${category.name}` class="group-hover:text-primary dark:group-hover:text-primary-dark text-2xl font-medium"
+		<a href={getPagePath(`categories/${category.name}`)} class="group-hover:text-primary dark:group-hover:text-primary-dark text-2xl font-medium"
 			>{getChiCategoryName(category.name)}</a
 		>
 		<p class="text-lg opacity-70">（共 <span class="font-semibold">{category.frequency}</span> 篇）</p>
@@ -26,7 +26,7 @@ const { category } = Astro.props
 					category.recentPosts.map((post) => (
 						<div class="flex flex-col gap-1 pt-2 md:gap-3">
 							<a
-								href={`${siteConfig.base}/posts/${post.id}`}
+								href={getPagePath(`posts/${post.id}`)}
 								title={post.data.title}
 								aria-label={post.data.title}
 								class="rounded-lg p-1.5 transition-all hover:bg-zinc-200/50 dark:hover:bg-zinc-200/15"

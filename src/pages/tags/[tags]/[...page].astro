@@ -2,6 +2,7 @@
 import PostBlock from '@Components/common/PostBlock.astro'
 import Pagination from '@Components/Pagination.astro'
 import BaseLayout from '@Layouts/BaseLayout.astro'
+import { paginatePosts } from '@Utils/paginationUtils'
 import { getAllPosts } from '@Utils/postUtils'
 import { getTagDescription, tagNameSlugify } from '@Utils/tagUtils'
 import { type GetStaticPathsOptions } from 'astro'
@@ -13,22 +14,14 @@ export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 	const allTags = [...new Set(allPosts.flatMap((post) => post.data.tags))]
 	return allTags.flatMap((tag) => {
 		const filteredPosts = allPosts.filter((post) => post.data.tags?.flat().includes(tag || ''))
-		return paginate(filteredPosts, {
+		return paginatePosts(paginate, filteredPosts, {
 			params: { tags: tagNameSlugify(tag) },
 			props: { origTagName: tag },
-			pageSize: siteConfig.pageSize,
-		}).map((entry) => ({
-			...entry,
-			params: {
-				...entry.params,
-				page: entry.props.page.currentPage === 1 ? undefined : `page/${entry.props.page.currentPage}`,
-			},
-		}))
+		})
 	})
 }
 
 const { page, origTagName } = Astro.props
-const { tags } = Astro.params
 const { data } = page
 ---
 
@@ -44,7 +37,7 @@ const { data } = page
 			</div>
 		</section>
 		<div class="my-10">
-			<Pagination page={page} baseUrl={`/tags/${tags}`} />
+			<Pagination page={page} />
 		</div>
 	</main>
 </BaseLayout>

@@ -3,6 +3,7 @@ import PostBlock from '@Components/common/PostBlock.astro'
 import Pagination from '@Components/Pagination.astro'
 import BaseLayout from '@Layouts/BaseLayout.astro'
 import { getCategoryDescription, getChiCategoryName, groupPostsByCategory } from '@Utils/categoryUtils'
+import { paginatePosts } from '@Utils/paginationUtils'
 import { getAllPosts } from '@Utils/postUtils'
 import { type GetStaticPathsOptions } from 'astro'
 import { Icon } from 'astro-icon/components'
@@ -11,18 +12,7 @@ import { siteConfig } from '@/site.config'
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 	const allPosts = await getAllPosts()
 	const groups = groupPostsByCategory(allPosts)
-	return Array.from(groups).flatMap(([category, posts]) => {
-		return paginate(posts, {
-			params: { categories: category },
-			pageSize: siteConfig.pageSize,
-		}).map((entry) => ({
-			...entry,
-			params: {
-				...entry.params,
-				page: entry.props.page.currentPage === 1 ? undefined : `page/${entry.props.page.currentPage}`,
-			},
-		}))
-	})
+	return Array.from(groups).flatMap(([category, posts]) => paginatePosts(paginate, posts, { params: { categories: category } }))
 }
 
 const { page } = Astro.props
@@ -42,7 +32,7 @@ const { categories } = Astro.params
 			</div>
 		</section>
 		<div class="my-10">
-			<Pagination page={page} baseUrl={`/categories/${categories}`} />
+			<Pagination page={page} />
 		</div>
 	</main>
 </BaseLayout>

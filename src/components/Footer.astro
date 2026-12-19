@@ -1,4 +1,5 @@
 ---
+import { getSitePath, isExternalUrl } from '@Utils/urlUtils'
 import { Icon } from 'astro-icon/components'
 import { SocialLinks, siteConfig } from '@/site.config'
 
@@ -13,7 +14,13 @@ const today = new Date()
 		<div class="flex flex-wrap gap-3 md:gap-5">
 			{
 				SocialLinks.map((link) => (
-					<a class="hover:text-primary transition-colors" href={link.url} target="_blank" rel="noopener noreferrer" title={link.name}>
+					<a
+						class="hover:text-primary transition-colors"
+						href={isExternalUrl(link.url) ? link.url : getSitePath(link.url)}
+						target="_blank"
+						rel="noopener noreferrer"
+						title={link.name}
+					>
 						<Icon name={`${link.icon}`} size={22} />
 					</a>
 				))

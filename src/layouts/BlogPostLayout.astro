@@ -2,6 +2,7 @@
 import FormattedDate from '@Components/common/FormattedDate.astro'
 import TableOfContents from '@Components/toc/TableOfContents.astro'
 import { getChiCategoryName } from '@Utils/categoryUtils'
+import { getPagePath } from '@Utils/urlUtils'
 import { Image } from 'astro:assets'
 import type { MarkdownHeading } from 'astro'
 import { Icon } from 'astro-icon/components'
@@ -48,7 +49,7 @@ const { title, description, categories, pubDate, updatedDate, coverImage, coverI
 							)
 						}
 						<span class="flex items-center">
-							<a href={`${siteConfig.base}/categories/${categories}/`} class="inline-flex items-center">
+							<a href={getPagePath(`categories/${categories}`)} class="inline-flex items-center">
 								<Icon name="lucide:folder-open" class="mr-1" size={20} />
 								<span>{getChiCategoryName(categories)}</span>
 							</a>

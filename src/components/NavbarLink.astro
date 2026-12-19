@@ -1,21 +1,24 @@
 ---
-import type { HTMLAttributes } from 'astro/types'
+import { getNavLink } from '@Utils/urlUtils'
+import type { WebsiteLink } from '@/site.config'
 
-type Props = HTMLAttributes<'a'>
+interface Props {
+	link: WebsiteLink
+	class?: string
+}
 
-const { href, class: className, ...props } = Astro.props
-
-const { pathname } = Astro.url
-const isActive =
-	href === pathname ||
-	href === pathname.replace(/\/$/, '') ||
-	((pathname.startsWith('/posts') || pathname.startsWith('/archives')) && href === '/posts') ||
-	(pathname.startsWith('/categories') && href === '/categories') ||
-	(pathname.startsWith('/tags') && href === '/tags')
+const { link, class: className } = Astro.props
+const { href, current, newTab } = getNavLink(link, Astro.url.pathname)
 ---
 
-<a href={href} class:list={[className, { active: isActive }]} {...props}>
-	<slot />
+<a
+	href={href}
+	class:list={[className, { active: !!current }]}
+	aria-current={current}
+	target={newTab ? '_blank' : undefined}
+	rel={newTab ? 'noopener noreferrer' : undefined}
+>
+	{link.name}
 </a>
 
 <style>

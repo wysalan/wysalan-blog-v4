@@ -1,4 +1,5 @@
 ---
+import { getPagePath } from '@Utils/urlUtils'
 import { Icon } from 'astro-icon/components'
 import { siteConfig } from '@/site.config'
 import BaseLayout from '../layouts/BaseLayout.astro'
@@ -14,7 +15,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
 				Σ(*ﾟдﾟﾉ)ﾉ
 			</h1>
 			<p class="text-center text-xl">抱歉，找不到此頁面</p>
-			<a class="btn-primary text-lg" href=`${siteConfig.base}/`>
+			<a class="btn-primary text-lg" href={getPagePath()}>
 				<Icon size={20} name="lucide:home" />
 				返回首頁
 			</a>

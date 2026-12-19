@@ -2,19 +2,16 @@
 import PostBlock from '@Components/common/PostBlock.astro'
 import Pagination from '@Components/Pagination.astro'
 import BaseLayout from '@Layouts/BaseLayout.astro'
+import { paginatePosts } from '@Utils/paginationUtils'
 import { getAllPosts } from '@Utils/postUtils'
-import { type GetStaticPathsOptions } from 'astro'
+import { getPagePath } from '@Utils/urlUtils'
+import type { GetStaticPathsOptions } from 'astro'
 import { Icon } from 'astro-icon/components'
 import { siteConfig } from '@/site.config'
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 	const posts = await getAllPosts()
-	return paginate(posts, { pageSize: siteConfig.pageSize }).map((entry) => ({
-		...entry,
-		params: {
-			page: entry.props.page.currentPage === 1 ? undefined : `page/${entry.props.page.currentPage}`,
-		},
-	}))
+	return paginatePosts(paginate, posts)
 }
 
 const { page } = Astro.props
@@ -25,7 +22,7 @@ const { data } = page
 	<main class="page-container">
 		<div class="flex flex-wrap items-center">
 			<h1 class="page-title">所有文章</h1>
-			<a href="/archives" class="group btn-folded ml-3">
+			<a href={getPagePath('archives')} class="group btn-folded ml-3">
 				<Icon name="lucide:archive" size={20} />
 				<span class="grid grid-cols-[0fr] transition-[grid-template-columns,padding] duration-250 ease-in-out group-hover:grid-cols-[1fr] group-hover:pl-1 group-focus-visible:grid-cols-[1fr] group-focus-visible:pl-1">
 					<span class="overflow-hidden whitespace-nowrap">文章歸檔</span>
@@ -38,7 +35,7 @@ const { data } = page
 			</div>
 		</section>
 		<div class="my-10">
-			<Pagination page={page} baseUrl={`/posts`} />
+			<Pagination page={page} />
 		</div>
 	</main>
 </BaseLayout>

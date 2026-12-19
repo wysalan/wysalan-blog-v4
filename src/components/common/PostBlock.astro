@@ -1,10 +1,10 @@
 ---
 import { getChiCategoryName } from '@Utils/categoryUtils'
 import { tagNameSlugify } from '@Utils/tagUtils'
+import { getPagePath } from '@Utils/urlUtils'
 import { Image } from 'astro:assets'
 import { Icon } from 'astro-icon/components'
 import dayjs from 'dayjs'
-import { siteConfig } from '@/site.config'
 import type { BlogPost } from '@/types'
 import defaultPostImage from '../../../public/defaultOgImage.jpg'
 import FormattedDate from './FormattedDate.astro'
@@ -20,7 +20,7 @@ const { title, description, pubDate, updatedDate, categories, tags, coverImage }
 
 <div class="post-block group">
 	{/* Cover Image */}
-	<a href={`${siteConfig.base}/posts/${post.id}/`} class="inline-flex w-full shrink-0">
+	<a href={getPagePath(`posts/${post.id}`)} class="inline-flex w-full shrink-0">
 		{
 			coverImage && coverImage !== '' ? (
 				<Image src={coverImage} alt={title} class="inline-block aspect-video rounded-lg object-cover" layout="constrained" inferSize />
@@ -54,7 +54,7 @@ const { title, description, pubDate, updatedDate, categories, tags, coverImage }
 				)
 			}
 			<span class="flex">
-				<a href={`${siteConfig.base}/categories/${categories}/`} class="text-md flex items-center">
+				<a href={getPagePath(`categories/${categories}`)} class="text-md flex items-center">
 					<Icon name="lucide:folder-open" class="mr-1" size={20} />
 					<span>{getChiCategoryName(categories)}</span>
 				</a>
@@ -63,7 +63,7 @@ const { title, description, pubDate, updatedDate, categories, tags, coverImage }
 		<h2
 			class="group-hover:text-primary dark:group-hover:text-primary-dark line-clamp-1 overflow-x-auto text-lg font-semibold tracking-normal transition-colors lg:text-xl"
 		>
-			<a href={`${siteConfig.base}/posts/${post.id}/`}>{title}</a>
+			<a href={getPagePath(`posts/${post.id}`)}>{title}</a>
 		</h2>
 		<p class="line-clamp-1 opacity-90">{description}</p>
 		<div class="group flex items-center gap-2 overflow-auto">
@@ -71,7 +71,7 @@ const { title, description, pubDate, updatedDate, categories, tags, coverImage }
 				tags.flat()[0] !== '' &&
 					tags.flat().map((tag) => (
 						<a
-							href={`${siteConfig.base}/tags/${tagNameSlugify(tag)}`}
+							href={getPagePath(`tags/${tagNameSlugify(tag)}`)}
 							class="inline-flex min-w-fit items-center justify-center rounded-lg bg-zinc-200/50 px-2 py-1 text-sm transition-all hover:bg-zinc-300/80 md:group-hover:shadow dark:bg-zinc-600/80 dark:hover:bg-zinc-500"
 						>
 							<Icon name="material-symbols:tag-rounded" class="mr-0.5 inline-flex" size={18} />

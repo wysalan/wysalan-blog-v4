@@ -1,6 +1,7 @@
 ---
+import { getPagePath } from '@Utils/urlUtils'
 import { Icon } from 'astro-icon/components'
-import { siteConfig, WebsiteLinks } from '@/site.config'
+import { WebsiteLinks } from '@/site.config'
 import LogoSVG from '../assets/logo.svg'
 import NavbarLink from './NavbarLink.astro'
 import ThemeSelector from './ThemeSelector.astro'
@@ -9,17 +10,11 @@ import ThemeSelector from './ThemeSelector.astro'
 <header class="bg-background/80 dark:bg-background-dark/80 sticky top-0 left-0 z-10 w-full backdrop-blur-lg transition-colors">
 	<nav>
 		<div class="basic-container flex items-center justify-between py-4">
-			<a href=`${siteConfig.base}/` aria-label="首頁">
+			<a href={getPagePath()} aria-label="首頁">
 				<LogoSVG height={32} width={32} />
 			</a>
 			<div class="hidden items-center gap-8 md:flex">
-				{
-					WebsiteLinks.map((link) => (
-						<NavbarLink class="px-1" href={`${siteConfig.base}/${link.url}`} target={link.url.charAt(0) === 'h' ? '_blank' : '_self'}>
-							{link.name}
-						</NavbarLink>
-					))
-				}
+				{WebsiteLinks.map((link) => <NavbarLink class="px-1" link={link} />)}
 				<ThemeSelector />
 			</div>
 			<button
@@ -85,13 +80,7 @@ import ThemeSelector from './ThemeSelector.astro'
 		<Icon aria-hidden name="mdi:close" size={32} />
 	</button>
 	<div class="flex h-full flex-col items-start gap-6 overflow-y-auto pt-5 pb-10">
-		{
-			WebsiteLinks.map((link) => (
-				<NavbarLink class="text-2xl font-normal" href={`${siteConfig.base}/${link.url}`}>
-					{link.name}
-				</NavbarLink>
-			))
-		}
+		{WebsiteLinks.map((link) => <NavbarLink class="text-2xl font-normal" link={link} />)}
 		<ThemeSelector class:list="mt-5" />
 	</div>
 </nav>
