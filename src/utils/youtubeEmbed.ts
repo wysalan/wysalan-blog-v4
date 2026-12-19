@@ -81,8 +81,9 @@ export function extractYoutubeVideoId(rawUrl: string): string | null {
  * @returns true or false
  */
 async function isThumbnailAvailable(url: string): Promise<boolean> {
-	if (thumbnailAvailabilityCache.has(url)) {
-		return true
+	const cached = thumbnailAvailabilityCache.get(url)
+	if (cached !== undefined) {
+		return cached
 	}
 
 	if (typeof fetch !== 'function') {
