@@ -6,8 +6,7 @@ import { getAllPosts } from '@Utils/postUtils'
 import { siteConfig } from '@/site.config'
 
 const allPosts = await getAllPosts()
-
-const allCategories = await getAllCategories(allPosts, 'postCount')
+const allCategories = getAllCategories(allPosts, 'postCount')
 ---
 
 <BaseLayout title=`文章分類 | ${siteConfig.title}`>

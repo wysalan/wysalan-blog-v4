@@ -2,7 +2,7 @@
 import PostBlock from '@Components/common/PostBlock.astro'
 import Pagination from '@Components/Pagination.astro'
 import BaseLayout from '@Layouts/BaseLayout.astro'
-import { getCategoryDescription, getChiCategoryName } from '@Utils/categoryUtils'
+import { getCategoryDescription, getChiCategoryName, groupPostsByCategory } from '@Utils/categoryUtils'
 import { getAllPosts } from '@Utils/postUtils'
 import { type GetStaticPathsOptions } from 'astro'
 import { Icon } from 'astro-icon/components'
@@ -10,10 +10,9 @@ import { siteConfig } from '@/site.config'
 
 export async function getStaticPaths({ paginate }: GetStaticPathsOptions) {
 	const allPosts = await getAllPosts()
-	const allCategories = [...new Set(allPosts.flatMap((post) => post.data.categories))]
-	return allCategories.flatMap((category) => {
-		const filteredPosts = allPosts.filter((post) => post.data.categories === category)
-		return paginate(filteredPosts, {
+	const groups = groupPostsByCategory(allPosts)
+	return Array.from(groups).flatMap(([category, posts]) => {
+		return paginate(posts, {
 			params: { categories: category },
 			pageSize: siteConfig.pageSize,
 		}).map((entry) => ({

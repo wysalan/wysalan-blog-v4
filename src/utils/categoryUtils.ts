@@ -2,7 +2,7 @@ import { categoryDetails } from '@/site.config'
 import type { BlogPost, Category } from '@/types'
 
 /** 中英文分類名稱對應表 */
-export const categoryMap = Object.fromEntries(Object.entries(categoryDetails).map(([chiName, { slug }]) => [chiName, slug]))
+const categoryMap = Object.fromEntries(Object.entries(categoryDetails).map(([chiName, { slug }]) => [chiName, slug]))
 
 /** 英中文分類名稱對應表（反轉後的中英文分類名稱對應表） */
 const reversedCategoryMap = Object.fromEntries(Object.entries(categoryDetails).map(([chiName, { slug }]) => [slug, chiName]))
@@ -33,17 +33,22 @@ export function getChiCategoryName(convertedName: string): string {
 	}
 }
 
+/** 依分類分組，保留各分類內原有的文章順序 */
+export function groupPostsByCategory(posts: BlogPost[]) {
+	return Map.groupBy(posts, (post) => post.data.categories)
+}
+
 /**
- * 找出所有分類及其包含的文章數量，並進行排序處理
- * @param allPosts 所有文章
+ * 統計各分類的文章篇數，並取出最近發布的 3 篇文章
+ * @param allPosts 依發布時間由新到舊排列的文章
  * @param sortBy 傳入 postCount 時依文章篇數由多到少排序，傳入 name 或省略時依分類名稱排序
- * @returns 含有分類名稱及文章數量的陣列 (Promise)
  */
-export async function getAllCategories(allPosts: BlogPost[], sortBy?: 'postCount' | 'name'): Promise<Category[]> {
-	const allCategories = [...new Set(allPosts.flatMap((post) => post.data.categories))]
-	const result = allCategories.map((category) => ({
-		name: category,
-		frequency: allPosts.filter((post) => post.data.categories === category).length,
+export function getAllCategories(allPosts: BlogPost[], sortBy?: 'postCount' | 'name'): Category[] {
+	const now = new Date()
+	const result = Array.from(groupPostsByCategory(allPosts), ([name, posts]) => ({
+		name,
+		frequency: posts.length,
+		recentPosts: posts.filter((post) => post.data.pubDate <= now).slice(0, 3),
 	}))
 	if (sortBy === 'postCount') {
 		return result.sort((a, b) => {
