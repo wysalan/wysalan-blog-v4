@@ -1,0 +1,27 @@
+---
+import Spoiler from '@Components/mdx/Spoiler.astro'
+import '@/styles/global.css'
+---
+
+<!doctype html>
+<html lang="zh-TW">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>防雷元件測試</title>
+	</head>
+	<body>
+		<main class="p-8">
+			<p>行內防雷 <Spoiler hide>行內劇透內容</Spoiler></p>
+			<Spoiler type="block">
+				<p>區塊劇透內容</p>
+				<a href="#end">查看結局</a>
+			</Spoiler>
+			<Spoiler type="block" hide>
+				<p>收合劇透內容</p>
+				<a href="#end">跳至結尾</a>
+			</Spoiler>
+			<a id="end" href="#end">文章結尾</a>
+		</main>
+	</body>
+</html>
