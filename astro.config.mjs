@@ -20,6 +20,8 @@ export default defineConfig({
 	trailingSlash: 'ignore',
 	integrations: [mdx(), sitemap(), icon(), yeskunallumami({ id: process.env.UMAMI_TRACKING_CODE })],
 	vite: {
+		// 所有網站頁面共用同一個時間，避免建置過程跨過發布時間，造成各頁面的文章資料不一致
+		define: { __BUILD_TIMESTAMP__: Date.now() },
 		plugins: [tailwindcss()],
 	},
 	markdown: {
