@@ -1,4 +1,5 @@
 ---
+import { getPostImage } from '@Utils/postImage'
 import { getSitePath } from '@Utils/urlUtils'
 import { Image } from 'astro:assets'
 import { defaultCoverImage } from '@/site.config'
@@ -38,6 +39,9 @@ const layouts = {
 const { widths, fallbackSizes } = layouts[variant]
 const sizes = priority ? fallbackSizes : `auto, ${fallbackSizes}`
 
+// 開發時直接使用遠端網址，避免載入列表時逐張查詢封面尺寸
+const source = import.meta.env.DEV || !src ? { src } : { src: await getPostImage(src, alt) }
+
 const attributes = {
 	alt,
 	class: variant === 'card' ? 'w-full aspect-video object-cover' : 'w-full aspect-video rounded-lg object-cover',
@@ -51,7 +55,7 @@ const attributes = {
 	src ? (
 		<Image
 			{...attributes}
-			src={src}
+			{...source}
 			width={704}
 			height={396}
 			widths={widths}

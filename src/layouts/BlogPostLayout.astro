@@ -2,6 +2,7 @@
 import FormattedDate from '@Components/common/FormattedDate.astro'
 import TableOfContents from '@Components/toc/TableOfContents.astro'
 import { getChiCategoryName } from '@Utils/categoryUtils'
+import { getPostImage } from '@Utils/postImage'
 import { getPagePath } from '@Utils/urlUtils'
 import { Image } from 'astro:assets'
 import type { MarkdownHeading } from 'astro'
@@ -59,13 +60,12 @@ const { title, description, categories, pubDate, updatedDate, coverImage, coverI
 						coverImage && (
 							<>
 								<Image
-									src={coverImage}
+									src={await getPostImage(coverImage, Astro.url.pathname)}
 									alt={title}
 									class:list={[{ 'rounded-md shadow': coverImageCredit }, { 'mb-8 rounded-md shadow': !coverImageCredit }]}
 									fetchpriority="high"
 									loading="eager"
 									layout="constrained"
-									inferSize
 								/>
 								{coverImageCredit && <p class="mt-2 mb-8 text-sm opacity-80">圖片來源：{coverImageCredit}</p>}
 							</>
