@@ -37,7 +37,7 @@ const { title, description, categories, pubDate, updatedDate, coverImage, coverI
 							<FormattedDate date={pubDate} format="YYYY-MM-DD HH:mm" />
 						</span>
 						{
-							updatedDate && !dayjs(dayjs(updatedDate)).isSame(dayjs(pubDate)) && (
+							updatedDate && !dayjs(updatedDate).isSame(dayjs(pubDate)) && (
 								<span
 									class="hidden items-center md:flex"
 									title={`更新日期：${dayjs(updatedDate).format('YYYY-MM-DD HH:mm:ss')}`}

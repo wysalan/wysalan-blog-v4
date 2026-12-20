@@ -15,15 +15,7 @@ interface Props {
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 
-const {
-	title,
-	description,
-	author = `${siteConfig.author}`,
-	image,
-	type = 'website',
-	pubDate,
-	updatedDate,
-} = Astro.props
+const { title, description, author = `${siteConfig.author}`, image, type = 'website', pubDate, updatedDate } = Astro.props
 
 const socialImage = new URL(image || getSitePath(defaultCoverImage.path), Astro.site)
 ---

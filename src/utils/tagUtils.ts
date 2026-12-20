@@ -11,7 +11,7 @@ export async function getAllTags(allPosts: BlogPost[], sortBy?: 'tagCount' | 'na
 	const allTags = [...new Set(allPosts.flatMap((post) => post.data.tags))]
 	const result = allTags.map((tag) => ({
 		name: tag,
-		frequency: allPosts.filter((post) => post.data.tags?.flat().includes(tag || '')).length,
+		frequency: allPosts.filter((post) => post.data.tags.includes(tag)).length,
 	}))
 	if (sortBy === 'tagCount') {
 		return result.sort((a, b) => {

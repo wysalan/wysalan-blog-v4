@@ -1,8 +1,7 @@
 ---
-import { getPagePath } from '@Utils/urlUtils'
+import { getPagePath, getSitePath } from '@Utils/urlUtils'
 import { Icon } from 'astro-icon/components'
 import { WebsiteLinks } from '@/site.config'
-import LogoSVG from '../assets/logo.svg'
 import NavbarLink from './NavbarLink.astro'
 import ThemeSelector from './ThemeSelector.astro'
 ---
@@ -11,7 +10,7 @@ import ThemeSelector from './ThemeSelector.astro'
 	<nav>
 		<div class="basic-container flex items-center justify-between py-4">
 			<a href={getPagePath()} aria-label="首頁">
-				<LogoSVG height={32} width={32} />
+				<img src={getSitePath('favicon.svg')} alt="" height="32" width="32" />
 			</a>
 			<div class="hidden items-center gap-8 md:flex">
 				{WebsiteLinks.map((link) => <NavbarLink class="px-1" link={link} />)}

@@ -1,0 +1,133 @@
+---
+import { AstroError } from 'astro/errors'
+import { Icon } from 'astro-icon/components'
+
+interface Props {
+	/** 預設為行內模式，要隱藏整段內容就使用 block */
+	type?: 'inline' | 'block'
+	/** 僅適用於 block 模式。設為 true 時，點選按鈕才會展開內容 */
+	hide?: boolean
+}
+
+const { type = 'inline', hide = false } = Astro.props
+
+if (type !== 'inline' && type !== 'block') {
+	throw new AstroError('Spoiler 防雷元件的 type 僅接受 `inline` 或 `block`。')
+}
+
+const collapsible = type === 'block' && hide
+const Content = type === 'block' ? 'div' : 'span'
+---
+
+<post-spoiler class:list={[{ 'my-5 block': type === 'block' }]}>
+	{
+		collapsible && (
+			<button
+				type="button"
+				aria-expanded="false"
+				class="spoiler-toggle btn-secondary group cursor-pointer bg-zinc-100 text-sm font-medium ring-1 ring-zinc-200 focus-visible:outline-2 focus-visible:outline-offset-2 dark:bg-white/10 dark:ring-white/20"
+			>
+				<Icon name="lucide:eye" class="group-aria-expanded:hidden" size={18} aria-hidden="true" />
+				<Icon name="lucide:eye-off" class="hidden group-aria-expanded:inline" size={18} aria-hidden="true" />
+				<span class="group-aria-expanded:hidden">顯示劇透內容</span>
+				<span class="hidden group-aria-expanded:inline">隱藏劇透內容</span>
+				<Icon name="lucide:chevron-down" size={16} aria-hidden="true" class="motion-safe:transition-transform group-aria-expanded:rotate-180" />
+			</button>
+		)
+	}
+	<Content
+		class={collapsible ? 'spoiler-panel' : 'spoiler-preview'}
+		tabindex={collapsible ? undefined : 0}
+		role={collapsible ? undefined : 'group'}
+		aria-label={collapsible ? undefined : '劇透內容，按 Enter 或空白鍵切換顯示'}
+	>
+		<Content class="spoiler-content" inert><slot /></Content>
+	</Content>
+</post-spoiler>
+
+<script>
+	class PostSpoiler extends HTMLElement {
+		connectedCallback() {
+			const region = this.lastElementChild
+			const content = region?.firstElementChild
+			if (!(region instanceof HTMLElement) || !(content instanceof HTMLElement)) return
+
+			const button = this.firstElementChild
+			if (button instanceof HTMLButtonElement) {
+				button.onclick = () => {
+					content.inert = !content.inert
+					button.setAttribute('aria-expanded', String(!content.inert))
+				}
+				return
+			}
+
+			// 觸控裝置用點按切換，避免模擬的滑鼠事件讓內容立刻恢復模糊
+			region.onpointerenter = (event) => {
+				if (event.pointerType === 'mouse') content.inert = false
+			}
+			region.onpointerleave = (event) => {
+				if (event.pointerType === 'mouse' && !content.matches(':focus-within')) content.inert = true
+			}
+			region.onclick = (event) => {
+				if (event.pointerType === 'mouse') return
+				if (event.target instanceof Element && event.target.closest('a, button, input, select, textarea, summary')) return
+				content.inert = !content.inert
+			}
+			region.onkeydown = (event) => {
+				if (event.target !== region || (event.key !== 'Enter' && event.key !== ' ')) return
+				event.preventDefault()
+				content.inert = !content.inert
+			}
+			region.addEventListener('focusout', this.onFocusOut)
+		}
+
+		private onFocusOut(event: FocusEvent) {
+			const region = event.currentTarget
+			if (!(region instanceof HTMLElement) || (event.relatedTarget instanceof Node && region.contains(event.relatedTarget))) return
+			const content = region.firstElementChild
+			if (content instanceof HTMLElement) content.inert = true
+		}
+	}
+
+	if (!customElements.get('post-spoiler')) customElements.define('post-spoiler', PostSpoiler)
+</script>
+
+<style>
+	@reference "../../styles/global.css";
+
+	.spoiler-preview {
+		@apply relative cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2;
+	}
+
+	.spoiler-preview > .spoiler-content {
+		@apply motion-safe:transition-[filter] motion-safe:duration-200;
+	}
+
+	.spoiler-preview > .spoiler-content[inert] {
+		@apply pointer-events-none blur-sm;
+	}
+
+	.spoiler-panel {
+		display: grid;
+		grid-template-rows: 0fr;
+		opacity: 0;
+		visibility: hidden;
+	}
+
+	.spoiler-panel > .spoiler-content {
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	.spoiler-toggle[aria-expanded='true'] + .spoiler-panel {
+		grid-template-rows: 1fr;
+		opacity: 1;
+		visibility: visible;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.spoiler-panel {
+			transition: grid-template-rows 250ms ease, opacity 250ms ease, visibility 250ms;
+		}
+	}
+</style>

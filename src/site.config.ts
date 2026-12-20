@@ -11,8 +11,6 @@ interface siteConfig {
 
 interface siteSetting {
 	homePageDescription: string
-	footerTitle: string
-	footerDescription: string
 }
 
 /** 網站資訊及功能設定 */
@@ -30,8 +28,6 @@ export const siteConfig: siteConfig = {
 /** 網站頁面內容設定 */
 export const siteSetting: siteSetting = {
 	homePageDescription: '沙連的個人網站邁入第四代，歡迎參觀',
-	footerTitle: '',
-	footerDescription: '不只是分享，也是為了記錄',
 }
 
 /** 首頁、文章列表與社群預覽共用的預設封面 */

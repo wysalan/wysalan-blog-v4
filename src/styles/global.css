@@ -119,12 +119,7 @@ html {
 	@apply hover:bg-white dark:hover:bg-white/10 ml-2.5 grid items-center rounded-md not-hover:rounded-l-none not-hover:border-l-2 py-2 transition-all hover:shadow-xl hover:ring-2 md:grid-cols-[120px_1fr] md:gap-y-0 md:hover:scale-[1.0125];
 }
 
-/* Plugin Modifies */
-.medium-zoom-overlay,
-.medium-zoom-image--opened {
-	@apply bg-background/90! dark:bg-background-dark/90! z-999 backdrop-blur-lg;
-}
-
+/* PhotoSwipe 燈箱 */
 .pswp__button {
 	@apply mr-0! flex! h-10! w-10! items-center! justify-center! rounded-full! transition hover:bg-zinc-700!;
 }
@@ -176,15 +171,9 @@ html {
 
 /* Table Of Content */
 .toc-item {
-	@apply relative hover:text-primary dark:hover:text-primary-dark line-clamp-2 text-sm max-w-fit px-3 py-1 transition
-	before:absolute before:inset-y-1 before:left-0 before:w-1 before:rounded-full before:bg-background-dark dark:before:bg-background before:opacity-0 before:transition-opacity;
+	@apply relative hover:text-primary dark:hover:text-primary-dark line-clamp-2 text-sm max-w-fit px-3 py-1 transition before:absolute before:inset-y-1 before:left-0 before:w-1 before:rounded-full before:bg-background-dark dark:before:bg-background before:opacity-0 before:transition-opacity;
 }
 
 .toc-highlight {
 	@apply text-primary dark:text-primary-dark before:opacity-100;
-}
-
-/* Other */
-.link-folded {
-	@apply hover:text-primary flex items-center rounded-lg transition-[max-width] duration-250 ease-in-out;
 }

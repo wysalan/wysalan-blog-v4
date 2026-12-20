@@ -35,7 +35,7 @@ const { title, description, pubDate, updatedDate, categories, tags, coverImage }
 				<FormattedDate date={pubDate} format="YYYY-MM-DD HH:mm" />
 			</span>
 			{
-				updatedDate && !dayjs(dayjs(updatedDate)).isSame(dayjs(pubDate)) && (
+				updatedDate && !dayjs(updatedDate).isSame(dayjs(pubDate)) && (
 					<span
 						class="hidden items-center lg:flex"
 						title={`更新日期：${dayjs(updatedDate).format('YYYY-MM-DD HH:mm:ss')}`}
@@ -61,8 +61,8 @@ const { title, description, pubDate, updatedDate, categories, tags, coverImage }
 		<p class="line-clamp-1 opacity-90">{description}</p>
 		<div class="group flex items-center gap-2 overflow-auto">
 			{
-				tags.flat()[0] !== '' &&
-					tags.flat().map((tag) => (
+				tags[0] !== '' &&
+					tags.map((tag) => (
 						<a
 							href={getPagePath(`tags/${tagNameSlugify(tag)}`)}
 							class="inline-flex min-w-fit items-center justify-center rounded-lg bg-zinc-200/50 px-2 py-1 text-sm transition-all hover:bg-zinc-300/80 md:group-hover:shadow dark:bg-zinc-600/80 dark:hover:bg-zinc-500"
