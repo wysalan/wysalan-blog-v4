@@ -1,5 +1,22 @@
 import { expect, it } from 'vitest'
-import { getPageNumbers } from '@/utils/paginationUtils'
+import { getPageNumbers, getPageUrl } from '@/utils/paginationUtils'
+
+it.each(['/posts/', '/blog/tags/pc-upgrade/', '/blog/categories/review/'])('分頁網址保留 %s 的部署路徑，第一頁不加頁碼', (first) => {
+	const page = {
+		data: [],
+		start: 10,
+		end: 19,
+		total: 30,
+		size: 10,
+		currentPage: 2,
+		lastPage: 3,
+		url: { first, current: `${first}page/2/`, prev: first, next: `${first}page/3/`, last: `${first}page/3/` },
+	}
+	expect(getPageUrl(page, 1)).toBe(first)
+	expect(getPageUrl(page, 3)).toBe(`${first}page/3/`)
+	const firstPage = { ...page, currentPage: 1, url: { ...page.url, current: first, first: undefined } }
+	expect(getPageUrl(firstPage, 2)).toBe(`${first}page/2/`)
+})
 
 it.each([1, 2, 3, 4, 5])('共 %i 頁時，從任一頁都能看到所有頁碼', (lastPage) => {
 	const pages = Array.from({ length: lastPage }, (_, index) => index + 1)
