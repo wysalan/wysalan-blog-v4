@@ -2,12 +2,12 @@ import { tagDetails } from '@/site.config'
 import type { BlogPost, Tag } from '@/types'
 
 /**
- * 找出所有標籤及其出現次數，並進行排序處理
- * @param allPosts 所有文章
- * @param sortBy 傳入 tagCount 時依出現次數由多到少排序，次數相同、傳入 name 或省略時依標籤名稱排序
- * @returns 含有標籤名稱及出現次數的陣列 (Promise)
+ * 統計各標籤的文章篇數並排序
+ * @param allPosts 已發布的文章
+ * @param sortBy 傳入 tagCount 時依篇數由多到少排序，篇數相同時依名稱排序。傳入 name 或省略時依名稱排序
+ * @return 排序後的標籤陣列，包含標籤名稱與文章篇數
  */
-export async function getAllTags(allPosts: BlogPost[], sortBy?: 'tagCount' | 'name'): Promise<Tag[]> {
+export function getAllTags(allPosts: BlogPost[], sortBy?: 'tagCount' | 'name'): Tag[] {
 	const allTags = [...new Set(allPosts.flatMap((post) => post.data.tags))]
 	const result = allTags.map((tag) => ({
 		name: tag,

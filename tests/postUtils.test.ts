@@ -63,7 +63,16 @@ it('先排除未發布文章，再取首頁四篇與分類三篇，分類及標�
 	const posts = await getAllPosts()
 	expect((await getAllPosts(4)).map((entry) => entry.id)).toEqual(['on-time', 'before', 'older', 'oldest'])
 	expect(getAllCategories(posts)).toEqual([{ name: 'anime-review', frequency: 4, recentPosts: posts.slice(0, 3) }])
-	expect(await getAllTags(posts)).toEqual([{ name: 'Anime', frequency: 4 }])
+	expect(getAllTags(posts)).toEqual([{ name: 'Anime', frequency: 4 }])
+})
+
+it('標籤預設依名稱排序，依篇數排序時同篇數的標籤仍依名稱排列', () => {
+	const posts = [post('first', '2026-12-18', '動畫心得', ['Movie', 'Game']), post('second', '2026-12-19', '動畫心得', ['Anime', 'Movie'])]
+	const anime = { name: 'Anime', frequency: 1 }
+	const game = { name: 'Game', frequency: 1 }
+	const movie = { name: 'Movie', frequency: 2 }
+	expect(getAllTags(posts)).toEqual([anime, game, movie])
+	expect(getAllTags(posts, 'tagCount')).toEqual([movie, anime, game])
 })
 
 it('全部文章都還沒發布時，文章、分類與標籤清單皆為空', async () => {
@@ -71,5 +80,5 @@ it('全部文章都還沒發布時，文章、分類與標籤清單皆為空', a
 	const posts = await getAllPosts()
 	expect(posts).toEqual([])
 	expect(getAllCategories(posts)).toEqual([])
-	expect(await getAllTags(posts)).toEqual([])
+	expect(getAllTags(posts)).toEqual([])
 })

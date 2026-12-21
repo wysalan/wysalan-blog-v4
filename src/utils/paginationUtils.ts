@@ -52,7 +52,8 @@ export function paginatePosts<P extends Props, T extends Params>(
 }
 
 /**
- * 計算分頁列要顯示的頁碼。以目前頁為中心取最多 3 個連續頁碼，靠近首尾時向另一側補足，並保留第一頁和最後一頁
+ * 保留第一頁和最後一頁，並以目前頁為中心取 3 個連續頁碼，靠近首尾時向另一側補足
+ * 若連續頁碼與首尾頁之間只差一個頁碼，直接補上該頁碼，略過兩頁以上才顯示省略號
  *
  * @param page 分頁資料，包含目前頁碼 `currentPage` 和最後一頁的頁碼 `lastPage`
  * @return 依顯示順序排列的頁碼陣列，略過的頁碼以 `…` 表示
@@ -62,9 +63,9 @@ export function getPageNumbers({ currentPage, lastPage }: Pick<Page<unknown>, 'c
 	const start = Math.max(1, Math.min(currentPage - 1, lastPage - count + 1))
 	const end = start + count - 1
 	const numbers: (number | '…')[] = Array.from({ length: count }, (_, index) => start + index)
-	if (start > 2) numbers.unshift('…')
+	if (start > 2) numbers.unshift(start === 3 ? 2 : '…')
 	if (start > 1) numbers.unshift(1)
-	if (end < lastPage - 1) numbers.push('…')
+	if (end < lastPage - 1) numbers.push(end === lastPage - 2 ? lastPage - 1 : '…')
 	if (end < lastPage) numbers.push(lastPage)
 	return numbers
 }

@@ -6,8 +6,7 @@ import { getAllTags } from '@Utils/tagUtils'
 import { siteConfig } from '@/site.config'
 
 const allPosts = await getAllPosts()
-
-const allTags = await getAllTags(allPosts, 'tagCount')
+const allTags = getAllTags(allPosts, 'tagCount')
 ---
 
 <BaseLayout title=`文章標籤 | ${siteConfig.title}`>
