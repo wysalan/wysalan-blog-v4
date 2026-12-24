@@ -10,6 +10,17 @@ it('文章代稱沿用檔名與自訂 slug，重複使用同名標籤不會衝�
 	expect(generateId({ entry: 'other.md', data: { slug: 'custom', tags } })).toBe('custom')
 })
 
+it.each([
+	['C#', 'c'],
+	['Why?', 'why'],
+	['100% Orange', '100-orange'],
+	['Re:Zero', 'rezero'],
+	['A\\B*C"D<E>F|G', 'abcdefg'],
+	['Blu-ray/DVD', 'blu-ray/dvd'],
+])('標籤「%s」的代稱不含會讓標籤頁連結失效的字元', (tag, expected) => {
+	expect(tagNameSlugify(tag)).toBe(expected)
+})
+
 it('檔名、子目錄的 index 及不同副檔名可能產生相同的文章代稱', () => {
 	const generateId = createPostIdGenerator()
 	generateId({ entry: 'PC Upgrade.mdx', data: {} })

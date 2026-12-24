@@ -26,12 +26,18 @@ export function getAllTags(allPosts: BlogPost[], sortBy?: 'tagCount' | 'name'): 
 }
 
 /**
- * 將標籤名稱裡的空格替換成連字號，並將字串轉換為小寫
+ * 移除標籤名稱裡無法用於網址或資料夾名稱的符號，將空格替換成連字號，並將字串轉換為小寫
+ *
+ * Astro 會把路由參數中的 # 和 ? 編碼後直接當成資料夾名稱，% 則會形成無效的網址編碼，都會讓標籤頁的連結失效
+ * 反斜線會被 Astro 視為路徑分隔符號，其餘符號不能用於 Windows 的資料夾名稱，都會讓建置失敗
  * @param tagName 標籤名稱
  * @returns 已處理過的標籤名稱
  */
 export function tagNameSlugify(tagName?: string) {
-	return tagName?.replaceAll(' ', '-').toLowerCase()
+	return tagName
+		?.replace(/[#?%\\:*"<>|]/g, '')
+		.replaceAll(' ', '-')
+		.toLowerCase()
 }
 
 /**
