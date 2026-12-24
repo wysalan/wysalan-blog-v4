@@ -30,7 +30,9 @@ export function checkLinks(dir: URL, site: URL) {
 				if (node.tagName === 'a') {
 					const name = attr('name')
 					if (name) ids.add(name)
-					links.push({ page, href: attr('href')?.trim() ?? '' })
+					const href = attr('href')
+					// 只有 id 或 name 的 a 元素是錨點，不是缺少網址的連結
+					if (href !== undefined || !(id || name)) links.push({ page, href: href?.trim() ?? '' })
 				}
 			}
 			if ('childNodes' in node) node.childNodes.forEach(visit)

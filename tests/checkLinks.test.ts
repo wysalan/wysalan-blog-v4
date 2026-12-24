@@ -33,6 +33,15 @@ it('解析部署子路徑、相對網址、錨點、查詢參數與靜態檔案�
 	expect(checkLinks(dir, site)).toEqual({ pages: 2, internalLinks: 5 })
 })
 
+it('允許只作為錨點、沒有 href 的 a 元素，其他缺少 href 的連結仍視為空連結', () => {
+	writeFileSync(new URL('index.html', dir), '<a name="ref"></a><a id="note"></a><a href="#ref">參考</a><a href="#note">備註</a>')
+	expect(checkLinks(dir, site)).toEqual({ pages: 2, internalLinks: 3 })
+	writeFileSync(new URL('index.html', dir), '<a>缺少網址</a>')
+	expect(() => checkLinks(dir, site)).toThrow('/blog/ 有空連結')
+	writeFileSync(new URL('index.html', dir), '<a id="note" href="">空</a>')
+	expect(() => checkLinks(dir, site)).toThrow('/blog/ 有空連結')
+})
+
 it('集中列出空連結、失效頁面及不存在的錨點，並指出來源頁面', () => {
 	writeFileSync(new URL('index.html', dir), '<a href="#">空</a><a href="missing/">失效</a><a href="posts/#missing">錨點</a>')
 	expect(() => checkLinks(dir, site)).toThrow(/\/blog\/ 有空連結[\s\S]*missing\/[\s\S]*posts\/#missing/)
