@@ -131,17 +131,18 @@ export async function getYoutubeThumbnail(rawUrl: string): Promise<string | null
  * 取得 YouTube 嵌入式影片網址
  * @param rawUrl 完整 YouTube 影片網址
  * @param noCookie 是否使用隱私權加強模式
- * @param start 影片開始播放的秒數
+ * @param start 影片開始播放的秒數（可使用數字或 MDX 屬性傳入的數字字串）
  * @returns YouTube 嵌入式影片網址
  */
-export function getYoutubeEmbedUrl(rawUrl: string, noCookie?: boolean, start?: number): string | null {
+export function getYoutubeEmbedUrl(rawUrl: string, noCookie?: boolean, start?: number | string): string | null {
 	const id = extractYoutubeVideoId(rawUrl)
 	if (!id) return null
 
 	const url = new URL(id, noCookie ? YOUTUBE_NOCOOKIE_EMBED_BASE : YOUTUBE_EMBED_BASE)
 	url.searchParams.set('autoplay', '1')
-	if (start !== undefined && Number.isSafeInteger(start) && start > 0) {
-		url.searchParams.set('start', String(start))
+	const seconds = Number(start)
+	if (Number.isSafeInteger(seconds) && seconds > 0) {
+		url.searchParams.set('start', String(seconds))
 	}
 	return url.href
 }

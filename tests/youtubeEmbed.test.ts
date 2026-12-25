@@ -31,6 +31,13 @@ it('嵌入網址保留隱私權加強模式，只有正整數能指定播放起�
 	expect(getYoutubeEmbedUrl(id, false, -1)).toBe(`https://www.youtube.com/embed/${id}?autoplay=1`)
 })
 
+it('播放起點可以使用字串，無法轉換成正整數時從頭播放', () => {
+	expect(getYoutubeEmbedUrl(id, false, '30')).toBe(`https://www.youtube.com/embed/${id}?autoplay=1&start=30`)
+	for (const start of ['', '0', '1:30', '30s']) {
+		expect(getYoutubeEmbedUrl(id, false, start)).toBe(`https://www.youtube.com/embed/${id}?autoplay=1`)
+	}
+})
+
 afterEach(() => {
 	vi.unstubAllGlobals()
 })
