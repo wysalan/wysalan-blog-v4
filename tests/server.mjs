@@ -10,6 +10,7 @@ await dev({
 			name: 'test-pages',
 			hooks: {
 				'astro:config:setup'({ injectRoute }) {
+					injectRoute({ pattern: '/tests/navbar', entrypoint: new URL('./fixtures/Navbar.astro', import.meta.url) })
 					injectRoute({ pattern: '/tests/spoiler', entrypoint: new URL('./fixtures/Spoiler.astro', import.meta.url) })
 					injectRoute({ pattern: '/tests/spoiler-lightbox', entrypoint: new URL('./fixtures/SpoilerLightbox.astro', import.meta.url) })
 				},

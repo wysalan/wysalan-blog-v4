@@ -30,7 +30,7 @@ import ThemeSelector from './ThemeSelector.astro'
 		</div>
 	</nav>
 	<script>
-		document.addEventListener('astro:page-load', () => {
+		function initMenu() {
 			const menu = document.getElementById('mobile-menu')
 			const openButton = document.getElementById('nav-open-btn')
 			const closeButton = document.getElementById('nav-close-btn')
@@ -65,7 +65,10 @@ import ThemeSelector from './ThemeSelector.astro'
 			const resetMenu = () => setMenuOpen(false)
 			desktop.addEventListener('change', resetMenu)
 			document.addEventListener('astro:before-swap', () => desktop.removeEventListener('change', resetMenu), { once: true })
-		})
+		}
+		
+		initMenu()
+		document.addEventListener('astro:after-swap', initMenu)
 	</script>
 </header>
 
