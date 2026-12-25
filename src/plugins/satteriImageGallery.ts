@@ -11,12 +11,16 @@ function readColumns(node: MdxJsxFlowElementHast, name: 'baseCols' | 'lastCols')
 	return Number.isSafeInteger(count) && count > 0 ? count : undefined
 }
 
-// Markdown 會將連續圖片包在段落中。只取出段落直屬的圖片，讓文字和一般連結保留在圖片集下方
+// Markdown 會將多行寫法的圖片包在段落中，單行寫法則直接放在元件內。只取出這兩種圖片，讓文字和一般連結保留在圖片集下方
 function splitContent(children: ElementContent[]) {
 	const images: Element[] = []
 	const content: ElementContent[] = []
 	for (const child of children) {
 		if (child.type === 'text' && !child.value.trim()) continue
+		if (child.type === 'element' && child.tagName === 'img') {
+			images.push(child)
+			continue
+		}
 		if (child.type !== 'element' || child.tagName !== 'p') {
 			content.push(child)
 			continue
