@@ -65,6 +65,55 @@ test('游標移入與移出時切換模糊效果，同一狀態只通知一次',
 	await expect(status).toHaveAttribute('data-updates', '已顯示,已隱藏')
 })
 
+test('只有可以點擊切換的一般區塊提供游標提示', async ({ page }) => {
+	await expect(page.locator('post-spoiler [title]')).toHaveCount(1)
+	await expect(page.getByRole('group').last()).toHaveAttribute('title', '此處為劇透內容，點一下可以切換顯示狀態')
+})
+
+test('一般區塊用滑鼠點擊後固定顯示，再次點擊或點選其他地方才隱藏', async ({ page }) => {
+	const block = page.getByRole('group').last()
+	await block.hover()
+	await expectPreview(block, true)
+	await page.mouse.move(0, 0)
+	await expectPreview(block, false)
+
+	await block.click()
+	await page.mouse.move(0, 0)
+	await expectPreview(block, true)
+	await block.click()
+	await expectPreview(block, false)
+
+	await page.mouse.move(0, 0)
+	await block.click()
+	await page.mouse.move(0, 0)
+	await expectPreview(block, true)
+	await page.getByRole('link', { name: '文章結尾' }).click()
+	await expectPreview(block, false)
+})
+
+test('在固定顯示的區塊中選取文字，不會隱藏內容', async ({ page }) => {
+	const block = page.getByRole('group').last()
+	await block.click()
+	const text = await page.getByText('區塊劇透內容').boundingBox()
+	if (!text) throw new Error('找不到區塊劇透內容')
+	const y = text.y + text.height / 2
+	await page.mouse.move(text.x + 2, y)
+	await page.mouse.down()
+	await page.mouse.move(text.x + 60, y, { steps: 5 })
+	await page.mouse.up()
+	expect(await page.evaluate(() => getSelection()?.toString())).not.toBe('')
+	await page.mouse.move(0, 0)
+	await expectPreview(block, true)
+})
+
+test('行內模式用滑鼠點擊時維持顯示，移出後仍恢復模糊', async ({ page }) => {
+	const inline = page.getByRole('group').first()
+	await inline.click()
+	await expectPreview(inline, true)
+	await page.mouse.move(0, 0)
+	await expectPreview(inline, false)
+})
+
 test('區塊內的連結可以使用鍵盤操作，焦點離開整個區域才重新隱藏', async ({ page }) => {
 	const group = page.getByRole('group').last()
 	const link = page.getByRole('link', { name: '查看結局' })

@@ -11,7 +11,7 @@ function initPhotoSwipe() {
 
 	lightbox = new PhotoSwipeLightbox({
 		gallery: '.prose',
-		// 略過防雷元件中尚未顯示的圖片
+		// 略過防劇透元件中尚未顯示的圖片
 		children: '.pswp-container:not([inert] *)',
 		pswpModule: () => import('photoswipe'),
 		wheelToZoom: true,

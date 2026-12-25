@@ -12,7 +12,7 @@ interface Props {
 const { type = 'inline', hide = false } = Astro.props
 
 if (type !== 'inline' && type !== 'block') {
-	throw new AstroError('Spoiler 防雷元件的 type 僅接受 `inline` 或 `block`。')
+	throw new AstroError('Spoiler 防劇透元件的 type 僅接受 `inline` 或 `block`。')
 }
 
 const collapsible = type === 'block' && hide
@@ -44,6 +44,7 @@ const statusId = collapsible ? undefined : `spoiler-status-${crypto.randomUUID()
 		role={collapsible ? undefined : 'group'}
 		aria-describedby={statusId}
 		aria-label={collapsible ? undefined : '劇透內容，按 Enter 或空白鍵切換顯示'}
+		title={type === 'block' && !hide ? '此處為劇透內容，點一下可以切換顯示狀態' : undefined}
 	>
 		<Content class="spoiler-content" inert><slot /></Content>
 	</Content>
@@ -51,6 +52,9 @@ const statusId = collapsible ? undefined : `spoiler-status-${crypto.randomUUID()
 
 <script>
 	class PostSpoiler extends HTMLElement {
+		/** 劇透內容是否維持顯示 */
+		private pinned = false
+
 		connectedCallback() {
 			const region = this.lastElementChild
 			const content = region?.firstElementChild
@@ -62,17 +66,25 @@ const statusId = collapsible ? undefined : `spoiler-status-${crypto.randomUUID()
 				return
 			}
 
+			const isBlock = region instanceof HTMLDivElement
+
 			// 觸控裝置用點按切換，避免模擬的滑鼠事件讓內容立刻恢復模糊
 			region.onpointerenter = (event) => {
 				if (event.pointerType === 'mouse') this.setRevealed(true)
 			}
 			region.onpointerleave = (event) => {
-				if (event.pointerType === 'mouse' && !content.matches(':focus-within')) this.setRevealed(false)
+				if (event.pointerType === 'mouse' && !this.pinned && !content.matches(':focus-within')) this.setRevealed(false)
 			}
 			region.onclick = (event) => {
-				if (event.pointerType === 'mouse') return
 				if (event.target instanceof Element && event.target.closest('a, button, input, select, textarea, summary')) return
-				this.setRevealed(content.inert)
+				if (isBlock) {
+					// 防止選取文字放開滑鼠時誤觸狀態切換
+					if (window.getSelection()?.isCollapsed === false) return
+					this.pinned = !this.pinned
+					this.setRevealed(this.pinned)
+				} else if (event.pointerType !== 'mouse') {
+					this.setRevealed(content.inert)
+				}
 			}
 			region.onkeydown = (event) => {
 				if (event.target !== region || (event.key !== 'Enter' && event.key !== ' ')) return
@@ -92,6 +104,7 @@ const statusId = collapsible ? undefined : `spoiler-status-${crypto.randomUUID()
 			const content = this.lastElementChild?.firstElementChild
 			const control = this.firstElementChild
 			const hidden = !revealed
+			if (hidden) this.pinned = false
 			if (!(content instanceof HTMLElement) || !control || content.inert === hidden) return
 
 			content.inert = hidden

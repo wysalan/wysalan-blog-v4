@@ -24,12 +24,12 @@ async function browseLightbox(page: Page, name: string) {
 	return images
 }
 
-test('燈箱略過尚未顯示的防雷圖片，展開後才能瀏覽，重新收合後再次略過', async ({ page }) => {
+test('燈箱略過尚未顯示的防劇透圖片，展開後才能瀏覽，重新收合後再次略過', async ({ page }) => {
 	expect(await browseLightbox(page, '一般圖片')).toEqual(['normal'])
 
 	const button = page.getByRole('button', { name: '顯示劇透內容' })
 	await button.click()
-	expect(await browseLightbox(page, '收合的防雷圖片')).toEqual(['collapsed', 'normal'])
+	expect(await browseLightbox(page, '收合的防劇透圖片')).toEqual(['collapsed', 'normal'])
 
 	await page.getByRole('button', { name: '隱藏劇透內容' }).click()
 	expect(await browseLightbox(page, '一般圖片')).toEqual(['normal'])
@@ -37,5 +37,5 @@ test('燈箱略過尚未顯示的防雷圖片，展開後才能瀏覽，重新�
 
 test('滑鼠移入模糊區塊後，可以開啟其中的圖片', async ({ page }) => {
 	await page.getByRole('group').hover()
-	expect(await browseLightbox(page, '模糊的防雷圖片')).toEqual(['blurred', 'normal'])
+	expect(await browseLightbox(page, '模糊的防劇透圖片')).toEqual(['blurred', 'normal'])
 })
