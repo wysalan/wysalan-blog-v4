@@ -103,11 +103,7 @@ const nestedHeadings = generateNestedHeading(headings)
 		/** 使用 Abort Controller 在切換頁面時中止所有事件監聽器 */
 		const controller = new AbortController()
 		
-		let visibleHeadingID: string | null = null
 		let activeHeadingID: string | null = null
-
-		/** 避免觀察器在初始階段（頁面剛載入）時觀察到錯誤的文章標題並標記錯誤的目錄欄連結元素 */
-		let isFirstObserverFire: boolean = true
 
 		/** 移除錨點開頭的 # 並解碼，編碼無效時保留原始內容 */
 		function getHashId(hash: string) {
@@ -140,86 +136,24 @@ const nestedHeadings = generateNestedHeading(headings)
 			}
 		}
 
-		/**
-		 * 確認標題是否從畫面頂部消失（偵測畫面正在向上或向下捲動）
-		 * @param entry 要判斷的標題
-		 * @return true 代表標題從畫面頂部消失 (向下捲動)，false 代表標題從畫面頂部出現 (向上捲動)
-		 */
-		function isEntryExitedFromTop(entry: IntersectionObserverEntry) {
-			if (!entry.rootBounds) return
-			return entry.rootBounds.bottom - entry.boundingClientRect.bottom > entry.rootBounds.bottom / 2
-		}
+		/** 依捲動位置標記目前閱讀的章節，還沒讀到任何章節時標記第一個標題 */
+		function highlightCurrentHeading() {
+			// 標題進入畫面上方 20% 的範圍後，就視為開始閱讀該章節
+			const readingLine = window.innerHeight * 0.2
+			let current = headings.findLast((heading) => heading.getBoundingClientRect().top <= readingLine) ?? headings[0]
 
-		/**
-		 * 取得標題在文章標題元素（headings）陣列裡的索引值
-		 * @param entry 要搜尋的標題
-		 * @return 標題位於陣列的索引值
-		 */
-		function getHeadingIndex(entry: IntersectionObserverEntry) {
-			const target = (element: Element) => element === entry.target
-			return headings.findIndex(target)
-		}
-
-		/** 持續觀察畫面中出現的所有標題元素，並且標記畫面中第一個標題所對應的目錄欄連結元素 */
-		const generalObserver = new IntersectionObserver((entries) => {
-			if (isFirstObserverFire) {
-				isFirstObserverFire = false
-				return
+			// 文章結尾的短章節無法捲到畫面上方，捲到底時改為標記網址指定且位於畫面中的章節
+			if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
+				const hashId = getHashId(window.location.hash)
+				const target = headings.find((heading) => heading.id === hashId)
+				const top = target?.getBoundingClientRect().top ?? 0
+				if (target && top > readingLine && top < window.innerHeight) current = target
 			}
-
-			entries.forEach((entry) => {
-				// 向上捲動時，標記上一個標題所對應的目錄欄連結元素
-				if (!isEntryExitedFromTop(entry) && !entry.isIntersecting) {
-					const indexOfHeading = getHeadingIndex(entry)
-					if (indexOfHeading === 0) {
-						visibleHeadingID = headings[0].id
-					} else {
-						visibleHeadingID = headings[indexOfHeading - 1].id
-					}
-				} else if (entry.isIntersecting) {
-					visibleHeadingID = entry.target.getAttribute('id')
-				}
-			})
-
-			if (visibleHeadingID) {
-				tocLinkHighlight(visibleHeadingID)
-			}
-		},
-		{
-			rootMargin: '-80px 0px -80% 0px',
-			threshold: [0],
-		})
-
-		/** 在頁面剛載入時，使用此觀察器觀測在畫面中的第一個標題並標記其對應的目錄欄連結元素 */
-		const initObserver = new IntersectionObserver((entries, observer) => {
-			const firstVisibleEntry = entries
-				.filter((entry) => entry.isIntersecting)
-				.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0]
-			if (!firstVisibleEntry) return
-
-			visibleHeadingID = firstVisibleEntry.target.getAttribute('id')
-			if (visibleHeadingID) tocLinkHighlight(visibleHeadingID)
-
-			observer.disconnect()
-			headings.forEach((heading) => generalObserver.observe(heading))
-		})
-
-		// 優先標記網址指定的章節，找不到對應項目時才依畫面中的標題初始化
-		const initialId = getHashId(window.location.hash)
-		const initialHeading = initialId && headings.find((heading) => heading.id === initialId)
-		if (initialHeading) {
-			tocLinkHighlight(initialHeading.id)
-			// 首次載入若仍停在頁首，補上章節定位，保留已還原的捲動位置。
-			if (window.scrollY === 0) initialHeading.scrollIntoView({ behavior: 'instant' })
+			tocLinkHighlight(current.id)
 		}
-
-		const observer = initialHeading ? generalObserver : initObserver
-		headings.forEach((heading) => observer.observe(heading))
 
 		document.addEventListener('astro:before-swap', () => {
 			controller.abort()
-			initObserver.disconnect()
-			generalObserver.disconnect()
 		}, { once: true })
 
 		const backToTopButton: HTMLElement | null = document.querySelector('.back-to-top')
@@ -231,8 +165,13 @@ const nestedHeadings = generateNestedHeading(headings)
 			if (pagePercentElement) pagePercentElement.textContent = `${Math.ceil(scrollPercent).toString()}%`
 		}
 
-		setPagePercent()
-		document.addEventListener('scroll', () => setPagePercent(), { signal: controller.signal })
+		function onScroll() {
+			setPagePercent()
+			highlightCurrentHeading()
+		}
+
+		onScroll()
+		document.addEventListener('scroll', onScroll, { signal: controller.signal })
 		backToTopButton?.addEventListener('click', () => window.scrollTo(0, 0), { signal: controller.signal })
 	})
 </script>

@@ -1,0 +1,25 @@
+---
+import TableOfContents from '@Components/toc/TableOfContents.astro'
+import BaseLayout from '@Layouts/BaseLayout.astro'
+
+const sections = ['第一節', '第二節', '第三節', '第四節', '結語']
+const headings = sections.map((text) => ({ depth: 2, slug: text, text }))
+---
+
+<BaseLayout title="文章目錄測試">
+	<main class="flex">
+		<div class="prose grow">
+			{
+				sections.map((text) => (
+					<section style={text === '結語' ? undefined : 'height: 1500px'}>
+						<h2 id={text}>{text}</h2>
+					</section>
+				))
+			}
+		</div>
+		<aside class="w-65">
+			<a href="/tests/navbar/">離開文章</a>
+			<TableOfContents headings={headings} />
+		</aside>
+	</main>
+</BaseLayout>
