@@ -103,13 +103,17 @@ import ThemeSelector from './ThemeSelector.astro'
 		})
 	}
 
-	function syncTheme(animate = false) {
+	function applyTheme(doc = document) {
 		const theme = localStorage.getItem('theme') || 'auto'
 		const isDark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-		document.documentElement.classList.toggle('dark', isDark)
-		document.querySelectorAll('.theme-button').forEach((button) => {
+		doc.documentElement.classList.toggle('dark', isDark)
+		doc.querySelectorAll('.theme-button').forEach((button) => {
 			button.setAttribute('aria-pressed', String(button.dataset.theme === theme))
 		})
+	}
+
+	function syncTheme(animate = false) {
+		applyTheme()
 		moveThumbs(animate)
 	}
 
@@ -128,6 +132,8 @@ import ThemeSelector from './ThemeSelector.astro'
 
 	window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => syncTheme())
 	window.matchMedia('(min-width: 768px)').addEventListener('change', () => moveThumbs(false))
-	document.addEventListener('astro:after-swap', () => syncTheme())
+	// ClientRouter 會以新頁面的屬性取代 <html> 的屬性，須在切換前套用主題，避免深色模式閃過淺色
+	document.addEventListener('astro:before-swap', (event) => applyTheme(event.newDocument))
+	document.addEventListener('astro:after-swap', () => moveThumbs(false))
 	syncTheme()
 </script>
